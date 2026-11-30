@@ -604,6 +604,34 @@ def pinn_l_shape():
     return svg(*parts)
 
 
+def pinn_heat_2d():
+    """PINN Problem 11: 2D heat on the unit square, u_t = 0.1 (u_xx + u_yy). Three time slices t = 0, 0.5, 1 side by
+    side; in each, the level curves u = 0.12, 0.35 (black) and 0.7 shrink or vanish as u decays (the last one blue)."""
+    a, pi = 0.1, math.pi
+    u = lambda x, y, t: (math.exp(-2 * a * pi ** 2 * t) * math.sin(pi * x) * math.sin(pi * y)
+                         + 0.5 * math.exp(-8 * a * pi ** 2 * t) * math.sin(2 * pi * x) * math.sin(2 * pi * y))
+    parts = []
+    for n, t in enumerate((0.0, 0.5, 1.0)):
+        x0 = 105 + n * 345
+        P = mapper(0, 1, 0, 1, x0, x0 + 300, 165, 465)  # same scale on both axes
+        for c, color, width in [(0.12, GRAY, 5), (0.35, INK, 6), (0.7, GRAY, 5)]:
+            if u(0.5, 0.5, t) <= c:
+                continue
+            if t == 1.0:
+                color, width = BLUE, 7
+            pts = []
+            for k in range(721):  # march out from the center along each ray to the first u = c
+                phi = 2 * math.pi * k / 720
+                d = (math.cos(phi), math.sin(phi))
+                rho = 0.0
+                while rho < 0.7 and u(0.5 + (rho + 0.001) * d[0], 0.5 + (rho + 0.001) * d[1], t) > c:
+                    rho += 0.001
+                pts.append(P(0.5 + rho * d[0], 0.5 + rho * d[1]))
+            parts.append(polyline(pts, color, width))
+        parts.append(polyline([P(0, 0), P(1, 0), P(1, 1), P(0, 1), P(0, 0)], INK, 5))
+    return svg(*parts)
+
+
 def rk4_region():
     """Week 6: the region of absolute stability of RK4, |P(z)| <= 1 with P(z) = 1 + z + z^2/2 + z^3/6 + z^4/24 (blue),
     and the smaller forward Euler disk (gray dashes) in the complex z plane."""
@@ -882,6 +910,7 @@ DRAWINGS = {
     "2026-11-23-pinn-08-fisher-kpp": pinn_fisher_kpp,
     "2026-11-25-pinn-09-poisson-2d": pinn_poisson_2d,
     "2026-11-27-pinn-10-l-shape": pinn_l_shape,
+    "2026-11-30-pinn-11-heat-2d": pinn_heat_2d,
     "2026-11-19-numerical-pde-lecture-14": cfl_triangle,
     "2026-11-24-numerical-pde-lecture-15": limited_slopes,
     "2026-11-26-numerical-pde-lecture-16": tvd_region,
