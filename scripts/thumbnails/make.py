@@ -877,6 +877,32 @@ def line_search():
     return svg(*parts)
 
 
+def burgers_characteristics():
+    """Lecture 17: characteristics of Burgers' equation in the x-t plane. Data u0 = 0, then 1 on
+    [-1.2, 0.6], then 0. Vertical lines where u = 0 (gray), lines of slope 1 where u = 1 (black),
+    a fan opening from x = -1.2 (black, speeds 0..1), and the shock x = 0.6 + t/2 (blue) where the
+    fast lines from the left run into the vertical lines from the right."""
+    T = 1.6
+    P = mapper(-2.2, 2.2, 0, T, 120, 1080, 70, 560)
+    parts = [line(*P(-2.2, 0), *P(2.2, 0), GRAY, 4)]
+    shock = lambda t: 0.6 + t / 2
+    for x0 in (-2.0, -1.65):
+        parts.append(line(*P(x0, 0), *P(x0, T), GRAY, 5))
+    for k in range(7):  # fan from x = -1.2
+        c = k / 6
+        parts.append(line(*P(-1.2, 0), *P(-1.2 + c * T, T), INK, 5))
+    for x0 in (-0.75, -0.3, 0.15):  # speed 1, until the shock (or the top)
+        t_hit = min(T, (0.6 - x0) / 0.5)
+        parts.append(line(*P(x0, 0), *P(x0 + t_hit, t_hit), INK, 5))
+    for x0 in (1.0, 1.4, 1.8):  # speed 0, until the shock
+        t_hit = min(T, (x0 - 0.6) * 2)
+        parts.append(line(*P(x0, 0), *P(x0, t_hit), GRAY, 5))
+    parts.append(line(*P(0.6, 0), *P(shock(T), T), BLUE, 9))
+    parts.append(dot(*P(-1.2, 0), 12, INK))
+    parts.append(dot(*P(0.6, 0), 12, BLUE))
+    return svg(*parts)
+
+
 DRAWINGS = {
     "2026-10-03-numerical-analysis-week-1": rootfinding,
     "2026-10-06-numerical-pde-lecture-1": outward_normals,
@@ -915,6 +941,7 @@ DRAWINGS = {
     "2026-11-24-numerical-pde-lecture-15": limited_slopes,
     "2026-11-26-numerical-pde-lecture-16": tvd_region,
     "2026-11-28-numerical-analysis-week-9": line_search,
+    "2026-12-01-numerical-pde-lecture-17": burgers_characteristics,
 }
 
 
