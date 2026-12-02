@@ -604,6 +604,20 @@ def pinn_l_shape():
     return svg(*parts)
 
 
+def pinn_klein_gordon():
+    """PINN Problem 12: Klein-Gordon, u = x cos(5 pi t) + (x t)^3. The shape in x at t = 0 (black, a straight line),
+    t = 0.2 (gray, the line upside down) and t = 0.8 (blue, bent up by the cubic part), all from the fixed end x = 0 (dot)."""
+    P = mapper(0, 1, -1.15, 1.6, 180, 1020, 70, 560)
+    u = lambda x, t: x * math.cos(5 * math.pi * t) + (x * t) ** 3
+    curve = lambda t: [P(k / 200, u(k / 200, t)) for k in range(201)]
+    parts = [line(*P(0, 0), *P(1, 0), GRAY, 4)]
+    parts.append(polyline(curve(0.2), GRAY, 5))
+    parts.append(polyline(curve(0.8), BLUE, 6))
+    parts.append(polyline(curve(0), INK, 6))
+    parts.append(dot(*P(0, 0), r=14))
+    return svg(*parts)
+
+
 def pinn_heat_2d():
     """PINN Problem 11: 2D heat on the unit square, u_t = 0.1 (u_xx + u_yy). Three time slices t = 0, 0.5, 1 side by
     side; in each, the level curves u = 0.12, 0.35 (black) and 0.7 shrink or vanish as u decays (the last one blue)."""
@@ -937,6 +951,7 @@ DRAWINGS = {
     "2026-11-25-pinn-09-poisson-2d": pinn_poisson_2d,
     "2026-11-27-pinn-10-l-shape": pinn_l_shape,
     "2026-11-30-pinn-11-heat-2d": pinn_heat_2d,
+    "2026-12-02-pinn-12-klein-gordon": pinn_klein_gordon,
     "2026-11-19-numerical-pde-lecture-14": cfl_triangle,
     "2026-11-24-numerical-pde-lecture-15": limited_slopes,
     "2026-11-26-numerical-pde-lecture-16": tvd_region,
