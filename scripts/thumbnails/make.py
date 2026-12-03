@@ -917,6 +917,49 @@ def burgers_characteristics():
     return svg(*parts)
 
 
+def orthogonal_mesh():
+    """Lecture 18: an admissible orthogonal triangle mesh. Gray lattice of acute triangles (nodes moved a
+    little), one center per cell at the circumcenter (gray dots). One shared edge K|L in black, and the blue
+    segment between the two centers, which crosses that edge at a right angle (two-point flux)."""
+    rows, cols = 2, 6
+    h = 240.0
+    top = H / 2 + rows * h * math.sqrt(3) / 4
+    def node(i, j):
+        wob = 18.0 * math.sin(1.7 * i + 2.3 * j) if 0 < j < rows else 0.0
+        wob_y = 12.0 * math.cos(2.1 * i - 1.3 * j) if 0 < j < rows else 0.0
+        return (W / 2 + (i - 3) * h + 0.5 * (j - 1) * h + wob, top - j * h * math.sqrt(3) / 2 + wob_y)
+    def cc(a, b, c):
+        d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]))
+        aa, bb, c2 = a[0] ** 2 + a[1] ** 2, b[0] ** 2 + b[1] ** 2, c[0] ** 2 + c[1] ** 2
+        return ((aa * (b[1] - c[1]) + bb * (c[1] - a[1]) + c2 * (a[1] - b[1])) / d,
+                (aa * (c[0] - b[0]) + bb * (a[0] - c[0]) + c2 * (b[0] - a[0])) / d)
+    tris = []
+    for j in range(rows):
+        for i in range(cols):
+            tris.append((node(i, j), node(i + 1, j), node(i, j + 1)))
+            if i < cols - 1:
+                tris.append((node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)))
+    inside = lambda p: 60 <= p[0] <= W - 60 and 60 <= p[1] <= H - 60
+    tris = [t for t in tris if all(inside(p) for p in t)]
+    parts = []
+    for a, b, c in tris:
+        parts.append(polyline([a, b, c, a], GRAY, 4))
+    centers = [cc(*t) for t in tris]
+    for x, y in centers:
+        parts.append(dot(x, y, 7, GRAY, BG, 3))
+    # the highlighted pair: the two triangles that share the edge node(4,0)-node(3,1) edge
+    K = (node(3, 0), node(4, 0), node(3, 1))
+    L = (node(4, 0), node(4, 1), node(3, 1))
+    xK, xL = cc(*K), cc(*L)
+    parts.append(polyline([*K, K[0]], INK, 5))
+    parts.append(polyline([*L, L[0]], INK, 5))
+    parts.append(line(*node(4, 0), *node(3, 1), INK, 9))
+    parts.append(line(*xK, *xL, BLUE, 8))
+    parts.append(dot(*xK, 13, BLUE))
+    parts.append(dot(*xL, 13, BLUE))
+    return svg(*parts)
+
+
 DRAWINGS = {
     "2026-10-03-numerical-analysis-week-1": rootfinding,
     "2026-10-06-numerical-pde-lecture-1": outward_normals,
@@ -957,6 +1000,7 @@ DRAWINGS = {
     "2026-11-26-numerical-pde-lecture-16": tvd_region,
     "2026-11-28-numerical-analysis-week-9": line_search,
     "2026-12-01-numerical-pde-lecture-17": burgers_characteristics,
+    "2026-12-03-numerical-pde-lecture-18": orthogonal_mesh,
 }
 
 
