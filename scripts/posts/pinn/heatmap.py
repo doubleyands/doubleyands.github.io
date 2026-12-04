@@ -92,11 +92,13 @@ def png(rows):
 
 # --- the figure ---
 def heatmap(panels, *, xs, ys, cmap, vrange, log=False, bar_ticks, bar_title, aria, caption, fmt,
-            x_title="x", y_title="y", hover_every=2, table_every=10, axis_ticks=(0, 0.5, 1), outline=None):
+            x_title="x", y_title="y", hover_every=2, table_every=10, axis_ticks=(0, 0.5, 1), outline=None,
+            y_axis_ticks=None):
     """panels: [(title, field)], field[i * len(ys) + j] is the value at (xs[i], ys[j]) ('ij' order).
     vrange: (lo, hi) of the color scale; values outside are clipped. log: log10 color scale.
     bar_ticks: [(value, text)] on the color bar.
-    None in a field: outside the domain. outline: [(x, y)] corners of the domain edge."""
+    None in a field: outside the domain. outline: [(x, y)] corners of the domain edge.
+    axis_ticks: tick values on both axes, or on x only when y_axis_ticks is given."""
     nx, ny = len(xs), len(ys)
     colors = colormap(cmap)
     lo, hi = (math.log10(vrange[0]), math.log10(vrange[1])) if log else vrange
@@ -134,7 +136,7 @@ def heatmap(panels, *, xs, ys, cmap, vrange, log=False, bar_ticks, bar_title, ar
             anchor = "start" if v == axis_ticks[0] else "end" if v == axis_ticks[-1] else "middle"
             svg.append(f'<text x="{x0 + px(v):.1f}" y="{T + S + 20:.1f}" text-anchor="{anchor}" class="viz-tick">{v:g}</text>')
         if k == 0:
-            for v in axis_ticks:
+            for v in (y_axis_ticks or axis_ticks):
                 svg.append(f'<text x="{x0 - 6:.1f}" y="{T + py(v) + 4:.1f}" text-anchor="end" class="viz-tick">{v:g}</text>')
     svg.append(f'<text x="{x0s[0] + S / 2:.1f}" y="{T + S + 44:.1f}" text-anchor="middle" class="viz-axis-title">{escape(x_title)}</text>')
     svg.append(f'<text x="4" y="{T + S / 2 + 4:.1f}" class="viz-axis-title">{escape(y_title)}</text>')

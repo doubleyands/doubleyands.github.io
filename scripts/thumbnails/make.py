@@ -618,6 +618,17 @@ def pinn_klein_gordon():
     return svg(*parts)
 
 
+def pinn_kdv():
+    """PINN Problem 13: KdV soliton u = 2 sech^2(x - 4t + 4). The same bump at t = 0, 1 (gray) and t = 2 (blue),
+    moving right without changing shape, over the line u = 0 (black)."""
+    P = mapper(-8, 8, -0.1, 2.15, 120, 1080, 90, 540)
+    u = lambda x, t: 2 / math.cosh(x - 4 * t + 4) ** 2
+    curve = lambda t: [P(-8 + 16 * k / 400, u(-8 + 16 * k / 400, t)) for k in range(401)]
+    parts = [polyline(curve(0), GRAY, 5), polyline(curve(1), GRAY, 5), polyline(curve(2), BLUE, 7)]
+    parts.append(line(*P(-8, 0), *P(8, 0), INK, 5))  # last, so the flat tails do not cover it
+    return svg(*parts)
+
+
 def pinn_heat_2d():
     """PINN Problem 11: 2D heat on the unit square, u_t = 0.1 (u_xx + u_yy). Three time slices t = 0, 0.5, 1 side by
     side; in each, the level curves u = 0.12, 0.35 (black) and 0.7 shrink or vanish as u decays (the last one blue)."""
@@ -995,6 +1006,7 @@ DRAWINGS = {
     "2026-11-27-pinn-10-l-shape": pinn_l_shape,
     "2026-11-30-pinn-11-heat-2d": pinn_heat_2d,
     "2026-12-02-pinn-12-klein-gordon": pinn_klein_gordon,
+    "2026-12-04-pinn-13-kdv": pinn_kdv,
     "2026-11-19-numerical-pde-lecture-14": cfl_triangle,
     "2026-11-24-numerical-pde-lecture-15": limited_slopes,
     "2026-11-26-numerical-pde-lecture-16": tvd_region,
