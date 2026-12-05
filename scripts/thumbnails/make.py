@@ -971,6 +971,26 @@ def orthogonal_mesh():
     return svg(*parts)
 
 
+def gerschgorin_discs():
+    """Week 10: Gerschgorin discs in the complex plane. The real axis (gray), two overlapping
+    discs (black) that share two eigenvalues, one disc on its own (blue) with exactly one
+    eigenvalue, and the eigenvalues as dots."""
+    P = mapper(-4.6, 4.6, -2.4, 2.4, 60, 1140, 60, 570)
+    sx = (P(1, 0)[0] - P(0, 0)[0])
+    parts = [line(*P(-4.6, 0), *P(4.6, 0), GRAY, 4)]
+    def disc(cx, r, color, fill_opacity):
+        x, y = P(cx, 0)
+        return (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r * sx:.1f}" fill="{color}" fill-opacity="{fill_opacity}" '
+                f'stroke="{color}" stroke-width="7"/>')
+    parts.append(disc(-2.4, 1.9, INK, 0.0))
+    parts.append(disc(0.3, 1.5, INK, 0.0))
+    parts.append(disc(3.3, 1.15, BLUE, 0.08))
+    for z in (-2.9, -0.2):
+        parts.append(dot(*P(z, 0), 13, INK))
+    parts.append(dot(*P(3.5, 0), 13, BLUE))
+    return svg(*parts)
+
+
 DRAWINGS = {
     "2026-10-03-numerical-analysis-week-1": rootfinding,
     "2026-10-06-numerical-pde-lecture-1": outward_normals,
@@ -1013,6 +1033,7 @@ DRAWINGS = {
     "2026-11-28-numerical-analysis-week-9": line_search,
     "2026-12-01-numerical-pde-lecture-17": burgers_characteristics,
     "2026-12-03-numerical-pde-lecture-18": orthogonal_mesh,
+    "2026-12-05-numerical-analysis-week-10": gerschgorin_discs,
 }
 
 
