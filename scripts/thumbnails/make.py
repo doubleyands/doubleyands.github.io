@@ -629,6 +629,18 @@ def pinn_kdv():
     return svg(*parts)
 
 
+def pinn_schrodinger():
+    """PINN Problem 14: NLS soliton h = 1.5 sech(1.5 x) e^{i x} at one time. The envelope +|h| and -|h| (black)
+    and the real part Re h, a wave inside the envelope (blue), over the line h = 0 (gray)."""
+    P = mapper(-4.5, 4.5, -1.6, 1.6, 120, 1080, 75, 555)
+    amp = lambda x: 1.5 / math.cosh(1.5 * x)
+    xs = [-4.5 + 9 * k / 600 for k in range(601)]
+    parts = [line(*P(-4.5, 0), *P(4.5, 0), GRAY, 4),
+             polyline([P(x, amp(x)) for x in xs], INK, 5), polyline([P(x, -amp(x)) for x in xs], INK, 5),
+             polyline([P(x, amp(x) * math.cos(2 * x + 0.6)) for x in xs], BLUE, 7)]
+    return svg(*parts)
+
+
 def pinn_heat_2d():
     """PINN Problem 11: 2D heat on the unit square, u_t = 0.1 (u_xx + u_yy). Three time slices t = 0, 0.5, 1 side by
     side; in each, the level curves u = 0.12, 0.35 (black) and 0.7 shrink or vanish as u decays (the last one blue)."""
@@ -1034,6 +1046,7 @@ DRAWINGS = {
     "2026-12-01-numerical-pde-lecture-17": burgers_characteristics,
     "2026-12-03-numerical-pde-lecture-18": orthogonal_mesh,
     "2026-12-05-numerical-analysis-week-10": gerschgorin_discs,
+    "2026-12-07-pinn-14-schrodinger": pinn_schrodinger,
 }
 
 
