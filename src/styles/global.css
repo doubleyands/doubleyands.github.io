@@ -943,6 +943,23 @@ a {
 	color: var(--ink-80);
 }
 
+.about-text > * + * {
+	margin-top: var(--sp-sm);
+}
+
+.about-topics {
+	padding-left: 1.2em;
+}
+
+.about-topics li + li {
+	margin-top: var(--sp-xs);
+}
+
+.about-topics strong {
+	font-weight: 600;
+	color: var(--ink);
+}
+
 /* Research interests: one card per topic, with a post drawing, linking to its posts */
 .interest-grid {
 	display: grid;

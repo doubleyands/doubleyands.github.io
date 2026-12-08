@@ -81,7 +81,17 @@ const papers = cv.publications.flatMap((group) => group.items);
 
 			<section class="about-section reveal">
 				<h2>About</h2>
-				<p class="about-text">{profile.intro.join(' ')}</p>
+				<div class="about-text">
+					{profile.intro.before.map((line) => <p>{line}</p>)}
+					<ul class="about-topics">
+						{profile.intro.topics.map((topic) => (
+							<li>
+								<strong>{topic.name}</strong> {topic.text}
+							</li>
+						))}
+					</ul>
+					{profile.intro.after.map((line) => <p>{line}</p>)}
+				</div>
 			</section>
 
 			<section class="about-section reveal">
