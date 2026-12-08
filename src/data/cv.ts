@@ -1,4 +1,4 @@
-// Content of the About page (/about/), in the order the page shows it.
+// Content of the home page (/), in the order the page shows it.
 // Write short, simple sentences. Unpublished work stays out until it is public.
 // The name and the short intro come from profile.ts.
 // The downloadable CV (/cv.pdf) is printed from this file at deploy time

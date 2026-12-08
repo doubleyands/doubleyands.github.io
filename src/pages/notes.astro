@@ -1,0 +1,43 @@
+---
+import PostCards from '../components/PostCards.astro';
+import { COURSE_TITLES } from '../consts';
+import Base from '../layouts/Base.astro';
+import { getPosts, getProjects, isCourseNote, postCount } from '../lib/posts';
+
+const notes = (await getPosts()).filter(isCourseNote);
+const courses = getProjects(notes).map((course) => ({
+	...course,
+	title: COURSE_TITLES[course.name] ?? course.name,
+	posts: notes.filter((post) => post.data.project === course.name),
+}));
+---
+
+<Base title="Course notes" description="My notes on numerical methods, one lecture at a time.">
+	<section class="tile tile--center">
+		<div class="container">
+			<h1 class="hero-display">Course notes</h1>
+			<p class="lead">My notes on numerical methods, one lecture at a time.</p>
+			<div class="cta-row">
+				{courses.map((course) => (
+					<a class="pill pill--ghost" href={`#${course.name}`}>
+						{course.title} ({postCount(course.count)})
+					</a>
+				))}
+			</div>
+		</div>
+	</section>
+
+	{
+		courses.map((course, i) => (
+			<section class:list={['tile', { 'tile--parchment': i % 2 === 0 }]} id={course.name}>
+				<div class="container">
+					<div class="tile-head reveal">
+						<h2 class="display-lg">{course.title}</h2>
+						<p class="lead">{postCount(course.count)}, newest first.</p>
+					</div>
+					<PostCards posts={course.posts} showProject={false} />
+				</div>
+			</section>
+		))
+	}
+</Base>

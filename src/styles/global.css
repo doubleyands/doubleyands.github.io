@@ -404,11 +404,6 @@ a {
 	color: var(--muted-on-dark);
 }
 
-.flow-hero .interests {
-	margin-top: var(--sp-md);
-	color: var(--muted-on-dark);
-}
-
 .flow-hero .pill--ghost {
 	border-color: var(--primary-on-dark);
 	color: var(--primary-on-dark);

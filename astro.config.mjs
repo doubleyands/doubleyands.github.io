@@ -11,9 +11,10 @@ export default defineConfig({
 	site: 'https://doubleyands.github.io',
 	// /cv-print/는 cv.pdf를 만드는 데만 쓰고 배포 전에 지운다 (scripts/cv/pdf.mjs)
 	integrations: [sitemap({ filter: (page) => !page.includes('/cv-print/') })],
-	// CV 페이지는 About으로 합쳤다 (2026-11-06). 잠깐 있던 /cv/ 링크는 About으로 보낸다.
+	// About(CV)이 첫 화면이 됐다 (2026-12-08). 예전 /about/, /cv/ 링크는 첫 화면으로 보낸다.
 	redirects: {
-		'/cv': '/about/',
+		'/about': '/',
+		'/cv': '/',
 	},
 	markdown: {
 		// 수식을 빌드할 때 KaTeX로 그린다

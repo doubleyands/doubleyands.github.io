@@ -1,0 +1,29 @@
+---
+import FlowHero from '../components/FlowHero.astro';
+import PostCards from '../components/PostCards.astro';
+import Base from '../layouts/Base.astro';
+import { getPosts, getProjects, isCourseNote, postCount } from '../lib/posts';
+import { transitionName } from '../lib/transitions';
+
+const research = (await getPosts()).filter((post) => !isCourseNote(post));
+const projects = getProjects(research);
+---
+
+<Base title="Research" description="Experiments with neural networks that solve PDEs.">
+	<FlowHero title="Research" lead="Experiments with neural networks that solve PDEs.">
+		{
+			projects.map((project) => (
+				<a class="pill pill--ghost" href={`/projects/${project.name}/`}>
+					<span style={transitionName('project', project.name)}>{project.name}</span>
+					&nbsp;({postCount(project.count)})
+				</a>
+			))
+		}
+	</FlowHero>
+
+	<section class="tile tile--parchment">
+		<div class="container">
+			<PostCards posts={research} />
+		</div>
+	</section>
+</Base>

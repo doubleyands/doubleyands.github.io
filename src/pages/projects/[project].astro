@@ -2,7 +2,7 @@
 import PostCards from '../../components/PostCards.astro';
 import SubNav from '../../components/SubNav.astro';
 import Base from '../../layouts/Base.astro';
-import { getPosts, getProjects, postCount } from '../../lib/posts';
+import { getPosts, getProjects, isCourseNote, postCount } from '../../lib/posts';
 import { transitionName } from '../../lib/transitions';
 
 export async function getStaticPaths() {
@@ -15,11 +15,14 @@ export async function getStaticPaths() {
 
 const { project } = Astro.params;
 const { posts } = Astro.props;
+const back = isCourseNote(posts[0])
+	? { href: '/notes/', label: 'All course notes' }
+	: { href: '/research/', label: 'All research' };
 ---
 
 <Base title={project} description={`Experiment notes from the ${project} project.`}>
 	<SubNav name={project}>
-		<a href="/projects/">All projects</a>
+		<a href={back.href}>{back.label}</a>
 	</SubNav>
 
 	<section class="tile tile--center">
