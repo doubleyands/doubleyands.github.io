@@ -1095,6 +1095,106 @@ a {
 	margin-top: 4px;
 }
 
+/* Publications on the home page: a drawing on the left, then the entry and its buttons */
+.pubs {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pub {
+	display: grid;
+	grid-template-columns: 200px minmax(0, 1fr);
+	gap: var(--sp-lg);
+	align-items: start;
+}
+
+/* Long BibTeX lines scroll inside their box instead of widening the page */
+.about__main,
+.about-section,
+.pub > * {
+	min-width: 0;
+}
+
+.pub + .pub {
+	margin-top: var(--sp-xl);
+}
+
+.pub__image {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1200 / 630;
+	border: 1px solid var(--hairline);
+	border-radius: var(--r-sm);
+	background: var(--parchment);
+}
+
+.pub__tag {
+	display: inline-block;
+	margin-bottom: 4px;
+	color: var(--ink-48);
+}
+
+.pub__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sp-xs);
+	margin-top: var(--sp-sm);
+}
+
+.pub__actions button {
+	cursor: pointer;
+	font-family: inherit;
+}
+
+.pub__actions button[aria-expanded='true'] {
+	background: var(--primary);
+	color: var(--on-dark);
+}
+
+.pub__abstract,
+.pub__bib {
+	grid-column: 1 / -1;
+	margin-top: calc(var(--sp-sm) - var(--sp-lg));
+}
+
+.pub__abstract[hidden],
+.pub__bib[hidden] {
+	display: none;
+}
+
+.pub__abstract {
+	padding: var(--sp-md);
+	border-radius: var(--r-lg);
+	background: var(--parchment);
+	color: var(--ink-80);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.pub__bib {
+	position: relative;
+}
+
+.pub__bib pre {
+	margin: 0;
+	padding: 52px var(--sp-md) var(--sp-md);
+	overflow-x: auto;
+	border-radius: var(--r-lg);
+	background: var(--tile-dark);
+	color: var(--on-dark);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.pub__copy {
+	position: absolute;
+	top: var(--sp-sm);
+	right: var(--sp-sm);
+	cursor: pointer;
+}
+
 .cv-pub-group + .cv-pub-group {
 	margin-top: var(--sp-xl);
 }
@@ -1146,6 +1246,15 @@ a {
 	.news li {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0;
+	}
+
+	.pub {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--sp-sm);
+	}
+
+	.pub__image {
+		max-width: 320px;
 	}
 
 	.cv-skills {

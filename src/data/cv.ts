@@ -18,6 +18,12 @@ export interface Publication {
 	title: string;
 	venue: string;
 	url?: string;
+	// Home page only. The CV PDF does not use these.
+	image?: string;
+	tag?: string;
+	links?: { label: string; url: string }[];
+	abstract?: string;
+	bibtex?: string;
 }
 
 export const ME = 'Y. Yang';
@@ -94,6 +100,20 @@ export const cv = {
 						'Physics-Informed Perceiver IO: scalable mesh-free solving of partial differential equations without supervision',
 					venue: 'Journal of Computational Physics 569 (2027) 115455',
 					url: 'https://doi.org/10.1016/j.jcp.2026.115455',
+					image: '/papers/pip-io.svg',
+					tag: 'JCP 2027',
+					links: [{ label: 'DOI', url: 'https://doi.org/10.1016/j.jcp.2026.115455' }],
+					abstract:
+						'Physics-Informed Neural Networks (PINNs) have emerged as a powerful framework for solving partial differential equations by incorporating governing equations into the training objective. Recent advances have improved their robustness and applicability across a broad range of scientific and engineering problems. Nevertheless, efficiently learning multiscale or highly oscillatory solution structures while maintaining computational scalability remains an active area of research. Transformer-based variants provide a promising mechanism for modeling global interactions, but their use of full self-attention substantially increases computational and memory requirements. These considerations motivate the development of more computationally efficient attention-based architectures for physics-informed learning. In this work, we propose the Physics-Informed Perceiver IO (PIP-IO), a mesh-free framework for PDE learning that adapts the attention-based Perceiver IO architecture to physics-informed learning. Instead of applying self-attention directly to all collocation points, PIP-IO employs a latent cross-attention mechanism that first aggregates information into a compact shared latent representation and then predicts the solution at arbitrary query locations from this representation. This design considerably improves computational efficiency for large-scale problems while conditioning the latent representation on the given problem specification. The governing PDE is enforced through the standard physics-informed residual computed from the decoded solution which requires no additional physics constraint in the latent space. The proposed method is assessed on a diverse collection of elliptic and time-dependent problems, including multiscale Poisson, heterogeneous-coefficient Poisson, Helmholtz, convection, wave, and Burgers equations, together with a composability study on the chaotic Kuramoto–Sivashinsky equation. Under a unified experimental protocol, PIP-IO consistently achieves competitive or improved accuracy compared with representative MLP- and Transformer-based PINN architectures while consuming less GPU memory than PINNsFormer. These results show that PIP-IO offers an efficient and robust framework for scalable physics-informed PDE learning.',
+					bibtex: `@article{yang2027pipio,
+  title   = {Physics-informed {Perceiver IO}: Scalable mesh-free solving of partial differential equations without supervision},
+  author  = {Yang, Youngsoo and Lee, Eunjung},
+  journal = {Journal of Computational Physics},
+  volume  = {569},
+  pages   = {115455},
+  year    = {2027},
+  doi     = {10.1016/j.jcp.2026.115455}
+}`,
 				},
 			],
 		},
@@ -105,6 +125,8 @@ export const cv = {
 					title:
 						'Physics-Informed Transformer Networks with Slope Limiter Embedding for PDEs with Sharp Transitions',
 					venue: 'Engineering with Computers, under revision (2026)',
+					image: '/papers/slope-limiter.svg',
+					tag: 'Under revision',
 				},
 			],
 		},
@@ -117,6 +139,23 @@ export const cv = {
 						'A new strategy for physics-informed neural networks based on hierarchical collocation point refinement',
 					venue: 'arXiv:2607.14665 [math.NA] (2026)',
 					url: 'https://arxiv.org/abs/2607.14665',
+					image: '/papers/mpu-pinn.svg',
+					tag: 'arXiv 2026',
+					links: [
+						{ label: 'arXiv', url: 'https://arxiv.org/abs/2607.14665' },
+						{ label: 'PDF', url: 'https://arxiv.org/pdf/2607.14665' },
+					],
+					abstract:
+						'Physics-informed neural networks (PINNs) offer a flexible framework for solving partial differential equations (PDEs), but training can become computationally expensive when a large number of collocation points are required to accurately enforce the governing equations. To alleviate this cost, we introduce multigrid-based parameter-updated PINNs (MPU-PINNs), a coarse-to-fine training strategy that progressively increases the number of training points throughout the learning process. The proposed approach begins by training a neural network on a coarse set of collocation points and then transfers the learned parameters to successively finer levels. This initialization strategy enables the network to capture the global features of the solution at a relatively low computational cost before refining local details with additional training points. To further improve performance for high-frequency problems, we incorporate a scaling technique that mitigates the effects of spectral bias during training. We evaluate MPU-PINNs on several benchmark PDEs, including two- and three-dimensional Poisson equations, a convection-diffusion-reaction equation, and the Helmholtz equation. Numerical experiments indicate that MPU-PINNs greatly reduce training time while achieving accuracy comparable to that of conventional PINNs and other representative variants such as SA-PINNs and XPINNs. The results further suggest that the proposed coarse-to-fine learning strategy substantially decreases the optimization effort required at finer levels. Overall, MPU-PINNs provide an efficient single-network training framework that enhances the computational efficiency and scalability of PINNs for a broad range of PDE problems.',
+					bibtex: `@misc{choi2026mpupinn,
+  title         = {A new strategy for physics-informed neural networks based on hierarchical collocation point refinement},
+  author        = {Choi, Minjae and Shin, Dukhwan and Yang, Youngsoo and Lee, Eunjung},
+  year          = {2026},
+  eprint        = {2607.14665},
+  archivePrefix = {arXiv},
+  primaryClass  = {math.NA},
+  url           = {https://arxiv.org/abs/2607.14665}
+}`,
 				},
 			],
 		},

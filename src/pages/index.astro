@@ -6,6 +6,9 @@ import { profile } from '../data/profile';
 import Base from '../layouts/Base.astro';
 
 const isMe = (author: string) => author.replace('*', '') === ME;
+// One list on the web page. Each paper carries a tag (JCP 2027, Under revision, arXiv 2026).
+// The CV PDF keeps the groups.
+const papers = cv.publications.flatMap((group) => group.items);
 ---
 
 <Base description={`${profile.name}. ${profile.role}`}>
@@ -121,35 +124,64 @@ const isMe = (author: string) => author.replace('*', '') === ME;
 
 				<section class="about-section reveal">
 					<h2>Publications</h2>
-					{
-						cv.publications.map((group) => (
-							<div class="cv-pub-group">
-								<h3 class="cv-period caption-strong">{group.heading}</h3>
-								<ol class="cv-pubs">
-									{group.items.map((publication) => (
-										<li>
-											<p class="cv-title">
-												{publication.url ? (
-													<a href={publication.url}>{publication.title}</a>
-												) : (
-													publication.title
-												)}
-											</p>
-											<p class="cv-place">
-												{publication.authors.map((author, i) => (
-													<>
-														{i > 0 && ', '}
-														{isMe(author) ? <strong>{author}</strong> : author}
-													</>
-												))}
-											</p>
-											<p class="cv-venue">{publication.venue}</p>
-										</li>
-									))}
-								</ol>
-							</div>
-						))
-					}
+					<ol class="pubs">
+						{papers.map((publication, i) => (
+							<li class="pub">
+								{publication.image && (
+									<img class="pub__image" src={publication.image} width="1200" height="630" alt="" loading="lazy" decoding="async" />
+								)}
+								<div class="pub__body">
+									{publication.tag && <span class="pub__tag caption-strong">{publication.tag}</span>}
+									<p class="cv-title">
+										{publication.url ? (
+											<a href={publication.url}>{publication.title}</a>
+										) : (
+											publication.title
+										)}
+									</p>
+									<p class="cv-place">
+										{publication.authors.map((author, i) => (
+											<>
+												{i > 0 && ', '}
+												{isMe(author) ? <strong>{author}</strong> : author}
+											</>
+										))}
+									</p>
+									<p class="cv-venue">{publication.venue}</p>
+									{(publication.links || publication.abstract || publication.bibtex) && (
+										<div class="pub__actions">
+											{publication.abstract && (
+												<button class="pill pill--sm pill--ghost" type="button" aria-expanded="false" aria-controls={`abs-${i}`}>
+													Abstract
+												</button>
+											)}
+											{publication.bibtex && (
+												<button class="pill pill--sm pill--ghost" type="button" aria-expanded="false" aria-controls={`bib-${i}`}>
+													BibTeX
+												</button>
+											)}
+											{publication.links?.map((link) => (
+												<a class="pill pill--sm pill--ghost" href={link.url}>
+													{link.label}
+												</a>
+											))}
+										</div>
+									)}
+								</div>
+								{publication.abstract && (
+									<p class="pub__abstract" id={`abs-${i}`} hidden>
+										{publication.abstract}
+									</p>
+								)}
+								{publication.bibtex && (
+									<div class="pub__bib" id={`bib-${i}`} hidden>
+										<pre><code>{publication.bibtex}</code></pre>
+										<button class="pub__copy pill pill--sm" type="button">Copy</button>
+									</div>
+								)}
+							</li>
+						))}
+					</ol>
 					<p class="cv-note caption">* Corresponding author.</p>
 				</section>
 
@@ -195,3 +227,34 @@ const isMe = (author: string) => author.replace('*', '') === ME;
 		</div>
 	</section>
 </Base>
+
+<script>
+	// Abstract and BibTeX open below the buttons, one at a time per paper.
+	for (const button of document.querySelectorAll<HTMLButtonElement>('.pub__actions button')) {
+		button.addEventListener('click', () => {
+			const open = button.getAttribute('aria-expanded') === 'true';
+			for (const other of button.parentElement!.querySelectorAll('button')) {
+				other.setAttribute('aria-expanded', 'false');
+				document.getElementById(other.getAttribute('aria-controls')!)!.hidden = true;
+			}
+			if (!open) {
+				button.setAttribute('aria-expanded', 'true');
+				document.getElementById(button.getAttribute('aria-controls')!)!.hidden = false;
+			}
+		});
+	}
+
+	// Copy a BibTeX entry. The button says so for a moment.
+	for (const button of document.querySelectorAll<HTMLButtonElement>('.pub__copy')) {
+		button.addEventListener('click', async () => {
+			const text = button.parentElement?.querySelector('code')?.textContent ?? '';
+			try {
+				await navigator.clipboard.writeText(text);
+				button.textContent = 'Copied';
+			} catch {
+				button.textContent = 'Select and copy';
+			}
+			setTimeout(() => (button.textContent = 'Copy'), 1600);
+		});
+	}
+</script>
