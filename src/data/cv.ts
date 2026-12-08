@@ -20,6 +20,8 @@ export interface Publication {
 	url?: string;
 	// Home page only. The CV PDF does not use these.
 	image?: string;
+	// Where the picture comes from, shown under it
+	imageCredit?: string;
 	tag?: string;
 	links?: { label: string; url: string }[];
 	abstract?: string;
@@ -100,7 +102,8 @@ export const cv = {
 						'Physics-Informed Perceiver IO: scalable mesh-free solving of partial differential equations without supervision',
 					venue: 'Journal of Computational Physics 569 (2027) 115455',
 					url: 'https://doi.org/10.1016/j.jcp.2026.115455',
-					image: '/papers/pip-io.svg',
+					image: '/papers/pip-io.webp',
+					imageCredit: 'Fig. 1 of the paper, CC BY 4.0',
 					tag: 'JCP 2027',
 					links: [{ label: 'DOI', url: 'https://doi.org/10.1016/j.jcp.2026.115455' }],
 					abstract:
@@ -139,7 +142,8 @@ export const cv = {
 						'A new strategy for physics-informed neural networks based on hierarchical collocation point refinement',
 					venue: 'arXiv:2607.14665 [math.NA] (2026)',
 					url: 'https://arxiv.org/abs/2607.14665',
-					image: '/papers/mpu-pinn.svg',
+					image: '/papers/mpu-pinn.webp',
+					imageCredit: 'Fig. 1 of the preprint',
 					tag: 'arXiv 2026',
 					links: [
 						{ label: 'arXiv', url: 'https://arxiv.org/abs/2607.14665' },

@@ -13,13 +13,13 @@ const papers = cv.publications.flatMap((group) => group.items);
 
 <Base description={`${profile.name}. ${profile.role}`}>
 	<section class="tile about">
-		<div class="container about__grid">
-			<aside class="about-card">
-				<h1 class="about-card__name">{profile.name}</h1>
-				<p class="about-card__position">
+		<div class="container about__main">
+			<header class="about-head">
+				<h1 class="about-head__name">{profile.name}</h1>
+				<p class="about-head__position">
 					{cv.position.map((line) => <span>{line}</span>)}
 				</p>
-				<ul class="about-card__links">
+				<ul class="about-head__links">
 					<li>
 						<a href={`mailto:${cv.email}`}>
 							<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
@@ -77,153 +77,156 @@ const papers = cv.publications.flatMap((group) => group.items);
 						</a>
 					</li>
 				</ul>
-			</aside>
+			</header>
 
-			<div class="about__main">
-				<section class="about-section reveal">
-					<h2>About</h2>
-					<p class="about-text">{profile.intro.join(' ')}</p>
-				</section>
+			<section class="about-section reveal">
+				<h2>About</h2>
+				<p class="about-text">{profile.intro.join(' ')}</p>
+			</section>
 
-				<section class="about-section reveal">
-					<h2>Research interests</h2>
-					<ul class="interest-grid">
-						{
-							cv.interests.map((interest) => (
-								<li>
-									<a class="interest" href={interest.url}>
-										<img src={interest.image} width="1200" height="630" alt="" loading="lazy" decoding="async" />
-										<div class="interest__body">
-											<h3>{interest.name}</h3>
-											<p>{interest.description}</p>
-										</div>
+			<section class="about-section reveal">
+				<h2>Research interests</h2>
+				<ul class="interest-grid">
+					{
+						cv.interests.map((interest) => (
+							<li>
+								<a class="interest" href={interest.url}>
+									<img src={interest.image} width="1200" height="630" alt="" loading="lazy" decoding="async" />
+									<div class="interest__body">
+										<h3>{interest.name}</h3>
+										<p>{interest.description}</p>
+									</div>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+				<p class="interest-more caption">{cv.moreInterests}</p>
+			</section>
+
+			<section class="about-section reveal">
+				<h2>News</h2>
+				<ul class="news">
+					{
+						cv.news.map((item) => (
+							<li>
+								<span class="news__date caption-strong">{item.date}</span>
+								<span class="news__text">
+									{item.text}
+									{item.url && <a href={item.url}>{item.label} &rsaquo;</a>}
+								</span>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<section class="about-section reveal">
+				<h2>Publications</h2>
+				<ol class="pubs">
+					{papers.map((publication, i) => (
+						<li class="pub">
+							{publication.image && (
+								<figure class="pub__figure">
+									<a href={publication.image}>
+										<img class="pub__image" src={publication.image} alt={`Figure for "${publication.title}"`} loading="lazy" decoding="async" />
 									</a>
-								</li>
-							))
-						}
-					</ul>
-					<p class="interest-more caption">{cv.moreInterests}</p>
-				</section>
-
-				<section class="about-section reveal">
-					<h2>News</h2>
-					<ul class="news">
-						{
-							cv.news.map((item) => (
-								<li>
-									<span class="news__date caption-strong">{item.date}</span>
-									<span class="news__text">
-										{item.text}
-										{item.url && <a href={item.url}>{item.label} &rsaquo;</a>}
-									</span>
-								</li>
-							))
-						}
-					</ul>
-				</section>
-
-				<section class="about-section reveal">
-					<h2>Publications</h2>
-					<ol class="pubs">
-						{papers.map((publication, i) => (
-							<li class="pub">
-								{publication.image && (
-									<img class="pub__image" src={publication.image} width="1200" height="630" alt="" loading="lazy" decoding="async" />
-								)}
-								<div class="pub__body">
-									{publication.tag && <span class="pub__tag caption-strong">{publication.tag}</span>}
-									<p class="cv-title">
-										{publication.url ? (
-											<a href={publication.url}>{publication.title}</a>
-										) : (
-											publication.title
-										)}
-									</p>
-									<p class="cv-place">
-										{publication.authors.map((author, i) => (
-											<>
-												{i > 0 && ', '}
-												{isMe(author) ? <strong>{author}</strong> : author}
-											</>
-										))}
-									</p>
-									<p class="cv-venue">{publication.venue}</p>
-									{(publication.links || publication.abstract || publication.bibtex) && (
-										<div class="pub__actions">
-											{publication.abstract && (
-												<button class="pill pill--sm pill--ghost" type="button" aria-expanded="false" aria-controls={`abs-${i}`}>
-													Abstract
-												</button>
-											)}
-											{publication.bibtex && (
-												<button class="pill pill--sm pill--ghost" type="button" aria-expanded="false" aria-controls={`bib-${i}`}>
-													BibTeX
-												</button>
-											)}
-											{publication.links?.map((link) => (
-												<a class="pill pill--sm pill--ghost" href={link.url}>
-													{link.label}
-												</a>
-											))}
-										</div>
+									{publication.imageCredit && <figcaption class="caption">{publication.imageCredit}</figcaption>}
+								</figure>
+							)}
+							<div class="pub__body">
+								{publication.tag && <span class="pub__tag caption-strong">{publication.tag}</span>}
+								<p class="cv-title">
+									{publication.url ? (
+										<a href={publication.url}>{publication.title}</a>
+									) : (
+										publication.title
 									)}
-								</div>
-								{publication.abstract && (
-									<p class="pub__abstract" id={`abs-${i}`} hidden>
-										{publication.abstract}
-									</p>
-								)}
-								{publication.bibtex && (
-									<div class="pub__bib" id={`bib-${i}`} hidden>
-										<pre><code>{publication.bibtex}</code></pre>
-										<button class="pub__copy pill pill--sm" type="button">Copy</button>
+								</p>
+								<p class="cv-place">
+									{publication.authors.map((author, i) => (
+										<>
+											{i > 0 && ', '}
+											{isMe(author) ? <strong>{author}</strong> : author}
+										</>
+									))}
+								</p>
+								<p class="cv-venue">{publication.venue}</p>
+								{(publication.links || publication.abstract || publication.bibtex) && (
+									<div class="pub__actions">
+										{publication.abstract && (
+											<button class="pill pill--sm pill--ghost" type="button" aria-expanded="false" aria-controls={`abs-${i}`}>
+												Abstract
+											</button>
+										)}
+										{publication.bibtex && (
+											<button class="pill pill--sm pill--ghost" type="button" aria-expanded="false" aria-controls={`bib-${i}`}>
+												BibTeX
+											</button>
+										)}
+										{publication.links?.map((link) => (
+											<a class="pill pill--sm pill--ghost" href={link.url}>
+												{link.label}
+											</a>
+										))}
 									</div>
 								)}
-							</li>
-						))}
-					</ol>
-					<p class="cv-note caption">* Corresponding author.</p>
-				</section>
+							</div>
+							{publication.abstract && (
+								<p class="pub__abstract" id={`abs-${i}`} hidden>
+									{publication.abstract}
+								</p>
+							)}
+							{publication.bibtex && (
+								<div class="pub__bib" id={`bib-${i}`} hidden>
+									<pre><code>{publication.bibtex}</code></pre>
+									<button class="pub__copy pill pill--sm" type="button">Copy</button>
+								</div>
+							)}
+						</li>
+					))}
+				</ol>
+				<p class="cv-note caption">* Corresponding author.</p>
+			</section>
 
-				<section class="about-section reveal">
-					<h2>Research experience</h2>
-					<CvEntries entries={cv.research} />
-				</section>
+			<section class="about-section reveal">
+				<h2>Research experience</h2>
+				<CvEntries entries={cv.research} />
+			</section>
 
-				<section class="about-section reveal">
-					<h2>Projects</h2>
-					<CvEntries entries={cv.projects} />
-				</section>
+			<section class="about-section reveal">
+				<h2>Projects</h2>
+				<CvEntries entries={cv.projects} />
+			</section>
 
-				<section class="about-section reveal">
-					<h2>Education</h2>
-					<CvEntries entries={cv.education} />
-				</section>
+			<section class="about-section reveal">
+				<h2>Education</h2>
+				<CvEntries entries={cv.education} />
+			</section>
 
-				<section class="about-section reveal">
-					<h2>Awards</h2>
-					<CvEntries entries={cv.awards} />
-				</section>
+			<section class="about-section reveal">
+				<h2>Awards</h2>
+				<CvEntries entries={cv.awards} />
+			</section>
 
-				<section class="about-section reveal">
-					<h2>Skills</h2>
-					<dl class="cv-skills">
-						{
-							cv.skills.map((skill) => (
-								<>
-									<dt>{skill.label}</dt>
-									<dd>{skill.value}</dd>
-								</>
-							))
-						}
-					</dl>
-				</section>
+			<section class="about-section reveal">
+				<h2>Skills</h2>
+				<dl class="cv-skills">
+					{
+						cv.skills.map((skill) => (
+							<>
+								<dt>{skill.label}</dt>
+								<dd>{skill.value}</dd>
+							</>
+						))
+					}
+				</dl>
+			</section>
 
-				<section class="about-section reveal">
-					<h2>Military service</h2>
-					<CvEntries entries={cv.military} />
-				</section>
-			</div>
+			<section class="about-section reveal">
+				<h2>Military service</h2>
+				<CvEntries entries={cv.military} />
+			</section>
 		</div>
 	</section>
 </Base>

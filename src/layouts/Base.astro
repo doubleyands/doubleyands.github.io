@@ -60,7 +60,6 @@ const current = (prefix: string) => (path.startsWith(prefix) ? 'page' : undefine
 	<body>
 		<header class="global-nav">
 			<div class="container">
-				<a class="brand" href="/">{SITE_TITLE}</a>
 				<nav>
 					<a href="/" aria-current={path === '/' ? 'page' : undefined}>About</a>
 					<a href="/research/" aria-current={current('/research')}>Research</a>
