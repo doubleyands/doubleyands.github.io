@@ -863,7 +863,7 @@ a {
 	color: var(--primary);
 }
 
-/* About: a profile card on the left, white section cards on the right, on a light gray page */
+/* About: profile on the left, sections on the right, on white. No boxes: a thin line between sections */
 
 .about {
 	padding: var(--sp-xxl) 0 var(--sp-section);
@@ -876,16 +876,9 @@ a {
 	align-items: start;
 }
 
-.about-card,
-.about-section {
-	border-radius: var(--r-lg);
-	background: var(--canvas);
-}
-
 .about-card {
 	position: sticky;
 	top: var(--sp-lg);
-	padding: var(--sp-lg);
 }
 
 .about-card__name {
@@ -936,12 +929,10 @@ a {
 	}
 }
 
-.about-section {
-	padding: var(--sp-xl);
-}
-
 .about-section + .about-section {
-	margin-top: 20px;
+	margin-top: var(--sp-xxl);
+	padding-top: var(--sp-xl);
+	border-top: 1px solid var(--hairline);
 }
 
 .about-section > h2 {
@@ -959,7 +950,7 @@ a {
 .interest-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-	gap: var(--sp-sm);
+	gap: var(--sp-lg);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -969,9 +960,6 @@ a {
 	display: flex;
 	flex-direction: column;
 	height: 100%;
-	overflow: hidden;
-	border: 1px solid var(--hairline);
-	border-radius: var(--r-lg);
 	color: var(--ink);
 	transition: transform 0.15s ease;
 }
@@ -985,11 +973,12 @@ a {
 	width: 100%;
 	height: auto;
 	aspect-ratio: 1200 / 630;
+	border-radius: var(--r-sm);
 	background: var(--parchment);
 }
 
 .interest__body {
-	padding: var(--sp-md);
+	padding-top: var(--sp-sm);
 }
 
 .interest h3 {
@@ -1125,7 +1114,6 @@ a {
 	width: 100%;
 	height: auto;
 	aspect-ratio: 1200 / 630;
-	border: 1px solid var(--hairline);
 	border-radius: var(--r-sm);
 	background: var(--parchment);
 }
@@ -1231,6 +1219,8 @@ a {
 
 	.about-card {
 		position: static;
+		padding-bottom: var(--sp-lg);
+		border-bottom: 1px solid var(--hairline);
 	}
 }
 
@@ -1239,8 +1229,9 @@ a {
 		padding-top: var(--sp-lg);
 	}
 
-	.about-section {
-		padding: var(--sp-lg);
+	.about-section + .about-section {
+		margin-top: var(--sp-xl);
+		padding-top: var(--sp-lg);
 	}
 
 	.news li {
