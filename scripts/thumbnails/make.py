@@ -1003,6 +1003,24 @@ def gerschgorin_discs():
     return svg(*parts)
 
 
+def hat_functions():
+    """Lecture 19: piecewise linear finite elements. A row of nodes on the base line, the hat functions
+    (gray, one of them blue), and a piecewise linear function built from them (black), which is straight
+    between nodes and bends only at the nodes."""
+    P = mapper(0, 8, -0.15, 3.2, 90, 1110, 70, 560)
+    parts = [line(*P(0, 0), *P(8, 0), GRAY, 4)]
+    for j in range(1, 8):
+        color, width = (BLUE, 8) if j == 3 else (GRAY, 4)
+        parts.append(polyline([P(j - 1, 0), P(j, 1), P(j + 1, 0)], color, width))
+    vals = [0, 1.7, 2.6, 2.0, 2.4, 3.0, 2.3, 1.6, 0]
+    parts.append(polyline([P(j, v) for j, v in enumerate(vals)], INK, 7))
+    for j, v in enumerate(vals):
+        parts.append(dot(*P(j, v), 11, INK))
+        parts.append(dot(*P(j, 0), 8, GRAY, BG, 3))
+    parts.append(dot(*P(3, 1), 12, BLUE))
+    return svg(*parts)
+
+
 DRAWINGS = {
     "2026-10-03-numerical-analysis-week-1": rootfinding,
     "2026-10-06-numerical-pde-lecture-1": outward_normals,
@@ -1047,6 +1065,7 @@ DRAWINGS = {
     "2026-12-03-numerical-pde-lecture-18": orthogonal_mesh,
     "2026-12-05-numerical-analysis-week-10": gerschgorin_discs,
     "2026-12-07-pinn-14-schrodinger": pinn_schrodinger,
+    "2026-12-08-numerical-pde-lecture-19": hat_functions,
 }
 
 
