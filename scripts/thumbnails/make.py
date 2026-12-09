@@ -641,6 +641,20 @@ def pinn_schrodinger():
     return svg(*parts)
 
 
+def pinn_sine_gordon():
+    """PINN Problem 15: sine-Gordon breather u = 4 arctan(0.75 sin(0.8 t) / cosh(0.6 x)). It stays in place and
+    swings up and down: the shapes at a quarter period (blue, up) and three quarters (black, down), and a smaller
+    one in between (gray), over the line u = 0 (gray)."""
+    P = mapper(-10, 10, -2.7, 2.7, 120, 1080, 75, 555)
+    u = lambda x, s: 4 * math.atan(0.75 * s / math.cosh(0.6 * x))
+    xs = [-10 + 20 * k / 400 for k in range(401)]
+    parts = [line(*P(-10, 0), *P(10, 0), GRAY, 4),
+             polyline([P(x, u(x, 0.45)) for x in xs], GRAY, 5),
+             polyline([P(x, u(x, -1)) for x in xs], INK, 5),
+             polyline([P(x, u(x, 1)) for x in xs], BLUE, 7)]
+    return svg(*parts)
+
+
 def pinn_heat_2d():
     """PINN Problem 11: 2D heat on the unit square, u_t = 0.1 (u_xx + u_yy). Three time slices t = 0, 0.5, 1 side by
     side; in each, the level curves u = 0.12, 0.35 (black) and 0.7 shrink or vanish as u decays (the last one blue)."""
@@ -1065,6 +1079,7 @@ DRAWINGS = {
     "2026-12-03-numerical-pde-lecture-18": orthogonal_mesh,
     "2026-12-05-numerical-analysis-week-10": gerschgorin_discs,
     "2026-12-07-pinn-14-schrodinger": pinn_schrodinger,
+    "2026-12-09-pinn-15-sine-gordon": pinn_sine_gordon,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
 }
 
