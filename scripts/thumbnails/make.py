@@ -655,6 +655,34 @@ def pinn_sine_gordon():
     return svg(*parts)
 
 
+def pinn_eikonal():
+    """PINN Problem 16: eikonal travel time from a point source in the unit square, speed c = 1 + y. Wave fronts
+    T = 0.1, 0.2 (gray), 0.3 (black) and 0.45 (blue) around the source (dot); they stretch upward, where the wave is
+    faster, and the outer ones are cut by the square."""
+    sx, sy = 0.5, 0.25
+    T = lambda x, y: math.acosh(1 + ((x - sx) ** 2 + (y - sy) ** 2) / (2 * (1 + sy) * (1 + y)))
+    P = mapper(0, 1, 0, 1, 360, 840, 75, 555)  # same scale on both axes
+    parts = [polyline([P(0, 0), P(1, 0), P(1, 1), P(0, 1), P(0, 0)], INK, 5)]
+    for c, color, width in [(0.1, GRAY, 5), (0.2, GRAY, 5), (0.3, INK, 6), (0.45, BLUE, 7)]:
+        run = []
+        for k in range(1441):  # march out from the source along each ray to the first T = c
+            phi = 2 * math.pi * k / 1440
+            d = (math.cos(phi), math.sin(phi))
+            rho = 0.0
+            while T(sx + (rho + 0.001) * d[0], sy + (rho + 0.001) * d[1]) < c:
+                rho += 0.001
+            x, y = sx + rho * d[0], sy + rho * d[1]
+            if 0 <= x <= 1 and 0 <= y <= 1:
+                run.append(P(x, y))
+            elif run:
+                parts.append(polyline(run, color, width))
+                run = []
+        if run:
+            parts.append(polyline(run, color, width))
+    parts.append(dot(*P(sx, sy), r=12, fill=BLUE))
+    return svg(*parts)
+
+
 def pinn_heat_2d():
     """PINN Problem 11: 2D heat on the unit square, u_t = 0.1 (u_xx + u_yy). Three time slices t = 0, 0.5, 1 side by
     side; in each, the level curves u = 0.12, 0.35 (black) and 0.7 shrink or vanish as u decays (the last one blue)."""
@@ -1080,6 +1108,7 @@ DRAWINGS = {
     "2026-12-05-numerical-analysis-week-10": gerschgorin_discs,
     "2026-12-07-pinn-14-schrodinger": pinn_schrodinger,
     "2026-12-09-pinn-15-sine-gordon": pinn_sine_gordon,
+    "2026-12-11-pinn-16-eikonal": pinn_eikonal,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
 }
 
