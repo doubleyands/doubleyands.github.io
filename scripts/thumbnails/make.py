@@ -1063,6 +1063,26 @@ def hat_functions():
     return svg(*parts)
 
 
+def householder_mirror():
+    """Week 11: a Householder reflection. A mirror line through the origin (black), a vector x
+    (black arrow), and its mirror image Ux (blue arrow) lying on the first axis (gray).
+    The gray dashes join the two tips; they cross the mirror at a right angle."""
+    P = mapper(-1.45, 1.45, -0.62, 1.0, 140, 1060, 70, 560)
+    t = math.radians(55)
+    x = (math.cos(t), math.sin(t))
+    ux = (-1.0, 0.0)
+    m = (x[0] + ux[0], x[1] + ux[1])
+    mn = math.hypot(*m)
+    m = (m[0] / mn, m[1] / mn)
+    parts = [line(*P(-1.45, 0), *P(1.45, 0), GRAY, 4)]
+    parts.append(line(*P(-0.6 * m[0], -0.6 * m[1]), *P(1.0 * m[0], 1.0 * m[1]), INK, 7))
+    parts.append(polyline([P(*x), P(*ux)], GRAY, 5, "14 12"))
+    parts.append(arrow(*P(0, 0), *P(*x), INK, 7, 26))
+    parts.append(arrow(*P(0, 0), *P(*ux), BLUE, 7, 26))
+    parts.append(dot(*P(0, 0), 12, INK))
+    return svg(*parts)
+
+
 DRAWINGS = {
     "2026-10-03-numerical-analysis-week-1": rootfinding,
     "2026-10-06-numerical-pde-lecture-1": outward_normals,
@@ -1110,6 +1130,7 @@ DRAWINGS = {
     "2026-12-09-pinn-15-sine-gordon": pinn_sine_gordon,
     "2026-12-11-pinn-16-eikonal": pinn_eikonal,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
+    "2026-12-12-numerical-analysis-week-11": householder_mirror,
 }
 
 
