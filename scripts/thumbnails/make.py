@@ -655,6 +655,34 @@ def pinn_sine_gordon():
     return svg(*parts)
 
 
+def pinn_variable_diffusion():
+    """PINN Problem 17: diffusion on the unit square with k = 1 + 0.9 sin 2 pi x sin 2 pi y. Level curves of k around
+    its two high spots (blue, k = 1.5) and two low spots (gray, k = 0.5), and the level curve u = 0.5 of the
+    solution sin pi x sin pi y (black) through all four."""
+    pi = math.pi
+    k = lambda x, y: 1 + 0.9 * math.sin(2 * pi * x) * math.sin(2 * pi * y)
+    u = lambda x, y: math.sin(pi * x) * math.sin(pi * y)
+    P = mapper(0, 1, 0, 1, 360, 840, 75, 555)  # same scale on both axes
+
+    def ring(f, cx, cy):  # march out from (cx, cy) along each ray to the first point where f changes sign
+        pts = []
+        for n in range(721):
+            phi = 2 * math.pi * n / 720
+            rho = 0.0
+            while f(cx + (rho + 0.0005) * math.cos(phi), cy + (rho + 0.0005) * math.sin(phi)) > 0:
+                rho += 0.0005
+            pts.append(P(cx + rho * math.cos(phi), cy + rho * math.sin(phi)))
+        return pts
+
+    parts = [polyline([P(0, 0), P(1, 0), P(1, 1), P(0, 1), P(0, 0)], INK, 5)]
+    for cx, cy in [(0.25, 0.75), (0.75, 0.25)]:
+        parts.append(polyline(ring(lambda x, y: 0.5 - k(x, y), cx, cy), GRAY, 5))
+    for cx, cy in [(0.25, 0.25), (0.75, 0.75)]:
+        parts.append(polyline(ring(lambda x, y: k(x, y) - 1.5, cx, cy), BLUE, 7))
+    parts.append(polyline(ring(lambda x, y: u(x, y) - 0.5, 0.5, 0.5), INK, 6))
+    return svg(*parts)
+
+
 def pinn_eikonal():
     """PINN Problem 16: eikonal travel time from a point source in the unit square, speed c = 1 + y. Wave fronts
     T = 0.1, 0.2 (gray), 0.3 (black) and 0.45 (blue) around the source (dot); they stretch upward, where the wave is
@@ -1129,6 +1157,7 @@ DRAWINGS = {
     "2026-12-07-pinn-14-schrodinger": pinn_schrodinger,
     "2026-12-09-pinn-15-sine-gordon": pinn_sine_gordon,
     "2026-12-11-pinn-16-eikonal": pinn_eikonal,
+    "2026-12-14-pinn-17-variable-diffusion": pinn_variable_diffusion,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
     "2026-12-12-numerical-analysis-week-11": householder_mirror,
 }
