@@ -683,6 +683,24 @@ def pinn_variable_diffusion():
     return svg(*parts)
 
 
+def pinn_beam():
+    """PINN Problem 18: a cantilever beam under a uniform load, u = x^2 (6 - 4x + x^2) / 24. The wall at x = 0 (black,
+    with gray hatching), the unloaded beam (gray, dashed), the bent beam (blue, drawn larger than real), and short
+    gray arrows for the load from above."""
+    P = mapper(0, 1, -0.16, 0.08, 260, 1020, 90, 540)  # u is drawn downward
+    u = lambda x: x * x * (6 - 4 * x + x * x) / 24
+    parts = [line(*P(0, -0.15), *P(0, 0.07), INK, 8)]
+    for k in range(7):  # hatching behind the wall
+        y = -0.14 + 0.03 * k
+        parts.append(line(*P(0, y), *P(-0.08, y - 0.025), GRAY, 4))
+    parts.append(line(*P(0, 0), *P(1, 0), GRAY, 5, dash="14 12"))
+    for k in range(1, 10):  # the uniform load
+        x = k / 10
+        parts.append(arrow(*P(x, 0.07), *P(x, 0.015), GRAY, 4, 14))
+    parts.append(polyline([P(k / 200, -u(k / 200)) for k in range(201)], BLUE, 8))
+    return svg(*parts)
+
+
 def pinn_eikonal():
     """PINN Problem 16: eikonal travel time from a point source in the unit square, speed c = 1 + y. Wave fronts
     T = 0.1, 0.2 (gray), 0.3 (black) and 0.45 (blue) around the source (dot); they stretch upward, where the wave is
@@ -1158,6 +1176,7 @@ DRAWINGS = {
     "2026-12-09-pinn-15-sine-gordon": pinn_sine_gordon,
     "2026-12-11-pinn-16-eikonal": pinn_eikonal,
     "2026-12-14-pinn-17-variable-diffusion": pinn_variable_diffusion,
+    "2026-12-16-pinn-18-beam": pinn_beam,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
     "2026-12-12-numerical-analysis-week-11": householder_mirror,
 }
