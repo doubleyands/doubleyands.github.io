@@ -701,6 +701,21 @@ def pinn_beam():
     return svg(*parts)
 
 
+def pinn_inverse_heat():
+    """PINN Problem 19: find the diffusivity kappa from data. Black dots are the data, u(x, 0.15) for kappa = 0.1.
+    The curve with the right kappa goes through them (blue); curves with too large a kappa decay too much (gray)."""
+    P = mapper(0, 1, -0.08, 1.0, 150, 1050, 70, 560)
+    u = lambda x, k, t=0.15: (math.exp(-k * math.pi ** 2 * t) * math.sin(math.pi * x)
+                              + 0.5 * math.exp(-9 * k * math.pi ** 2 * t) * math.sin(3 * math.pi * x))
+    parts = [line(*P(0, 0), *P(1, 0), GRAY, 4)]
+    for k in (1.0, 0.4):
+        parts.append(polyline([P(q / 400, u(q / 400, k)) for q in range(401)], GRAY, 5))
+    parts.append(polyline([P(q / 400, u(q / 400, 0.1)) for q in range(401)], BLUE, 6))
+    for x in (0.07, 0.16, 0.27, 0.36, 0.45, 0.55, 0.63, 0.74, 0.83, 0.93):
+        parts.append(dot(*P(x, u(x, 0.1)), r=13))
+    return svg(*parts)
+
+
 def pinn_eikonal():
     """PINN Problem 16: eikonal travel time from a point source in the unit square, speed c = 1 + y. Wave fronts
     T = 0.1, 0.2 (gray), 0.3 (black) and 0.45 (blue) around the source (dot); they stretch upward, where the wave is
@@ -1177,6 +1192,7 @@ DRAWINGS = {
     "2026-12-11-pinn-16-eikonal": pinn_eikonal,
     "2026-12-14-pinn-17-variable-diffusion": pinn_variable_diffusion,
     "2026-12-16-pinn-18-beam": pinn_beam,
+    "2026-12-18-pinn-19-inverse-heat": pinn_inverse_heat,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
     "2026-12-12-numerical-analysis-week-11": householder_mirror,
 }
