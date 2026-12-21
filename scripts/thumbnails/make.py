@@ -701,6 +701,27 @@ def pinn_beam():
     return svg(*parts)
 
 
+def pinn_inverse_oscillator():
+    """PINN Problem 20: find the damping and the stiffness of the oscillator from data. Black dots are the data;
+    the curve with the true mu = 4, k = 400 goes through them (blue); the starting guess mu = 1, k = 100 swings
+    too slowly (gray), and u = 0 (the gray axis) solves the equation for every mu and k."""
+    P = mapper(0, 1, -1.15, 1.15, 150, 1050, 70, 560)
+
+    def osc(mu, k):
+        d = mu / 2
+        w = math.sqrt(k - d * d)
+        return lambda t: math.exp(-d * t) * (math.cos(w * t) + d / w * math.sin(w * t))
+
+    true, guess = osc(4, 400), osc(1, 100)
+    parts = [line(*P(0, 0), *P(1, 0), GRAY, 4)]
+    parts.append(polyline([P(q / 600, guess(q / 600)) for q in range(601)], GRAY, 5))
+    parts.append(polyline([P(q / 600, true(q / 600)) for q in range(601)], BLUE, 6))
+    for q in range(14):
+        t = (q + 0.3) / 14
+        parts.append(dot(*P(t, true(t)), r=12))
+    return svg(*parts)
+
+
 def pinn_inverse_heat():
     """PINN Problem 19: find the diffusivity kappa from data. Black dots are the data, u(x, 0.15) for kappa = 0.1.
     The curve with the right kappa goes through them (blue); curves with too large a kappa decay too much (gray)."""
@@ -1193,6 +1214,7 @@ DRAWINGS = {
     "2026-12-14-pinn-17-variable-diffusion": pinn_variable_diffusion,
     "2026-12-16-pinn-18-beam": pinn_beam,
     "2026-12-18-pinn-19-inverse-heat": pinn_inverse_heat,
+    "2026-12-21-pinn-20-inverse-oscillator": pinn_inverse_oscillator,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
     "2026-12-12-numerical-analysis-week-11": householder_mirror,
 }
