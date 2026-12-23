@@ -93,12 +93,13 @@ def png(rows):
 # --- the figure ---
 def heatmap(panels, *, xs, ys, cmap, vrange, log=False, bar_ticks, bar_title, aria, caption, fmt,
             x_title="x", y_title="y", hover_every=2, table_every=10, axis_ticks=(0, 0.5, 1), outline=None,
-            y_axis_ticks=None):
+            y_axis_ticks=None, aspect=1.0):
     """panels: [(title, field)], field[i * len(ys) + j] is the value at (xs[i], ys[j]) ('ij' order).
     vrange: (lo, hi) of the color scale; values outside are clipped. log: log10 color scale.
     bar_ticks: [(value, text)] on the color bar.
     None in a field: outside the domain. outline: [(x, y)] corners of the domain edge.
-    axis_ticks: tick values on both axes, or on x only when y_axis_ticks is given."""
+    axis_ticks: tick values on both axes, or on x only when y_axis_ticks is given.
+    aspect: panel height / panel width, for a domain that is not square."""
     nx, ny = len(xs), len(ys)
     colors = colormap(cmap)
     lo, hi = (math.log10(vrange[0]), math.log10(vrange[1])) if log else vrange
@@ -111,11 +112,12 @@ def heatmap(panels, *, xs, ys, cmap, vrange, log=False, bar_ticks, bar_title, ar
     n = len(panels)
     W, gap, L, T, S = 680, 18, 52, 34, 0  # panel size S from the width
     S = (W - L - 10 - gap * (n - 1)) / n
-    bar_y = T + S + 82  # room for the axis text, which is 20px on a phone
+    Sh = S * aspect
+    bar_y = T + Sh + 82  # room for the axis text, which is 20px on a phone
     H = bar_y + 44
     x0s = [L + k * (S + gap) for k in range(n)]
     px = lambda x: (x - xs[0]) / (xs[-1] - xs[0]) * S
-    py = lambda y: (ys[-1] - y) / (ys[-1] - ys[0]) * S
+    py = lambda y: (ys[-1] - y) / (ys[-1] - ys[0]) * Sh
 
     svg = [f'<svg viewBox="0 0 {W} {H:.0f}" role="img" tabindex="0" aria-label="{escape(aria)}" class="viz-plot">']
     for k, (title, field) in enumerate(panels):
@@ -126,20 +128,20 @@ def heatmap(panels, *, xs, ys, cmap, vrange, log=False, bar_ticks, bar_title, ar
             rows = [[colors[round(255 * level(field[i * ny + j]))] for i in range(nx)] for j in reversed(range(ny))]
         x0 = x0s[k]
         svg.append(f'<text x="{x0:.1f}" y="{T - 12}" class="viz-axis-title" style="fill: var(--ink-80); font-weight: 600">{escape(title)}</text>')
-        svg.append(f'<image href="{png(rows)}" x="{x0:.1f}" y="{T}" width="{S:.1f}" height="{S:.1f}" preserveAspectRatio="none"/>')
+        svg.append(f'<image href="{png(rows)}" x="{x0:.1f}" y="{T}" width="{S:.1f}" height="{Sh:.1f}" preserveAspectRatio="none"/>')
         if outline:
             pts = " ".join(f"{x0 + px(a):.1f},{T + py(b):.1f}" for a, b in outline)
             svg.append(f'<polygon points="{pts}" fill="none" stroke="#c7c7cc" stroke-width="1"/>')
         else:
-            svg.append(f'<rect x="{x0:.1f}" y="{T}" width="{S:.1f}" height="{S:.1f}" fill="none" stroke="#c7c7cc" stroke-width="1"/>')
+            svg.append(f'<rect x="{x0:.1f}" y="{T}" width="{S:.1f}" height="{Sh:.1f}" fill="none" stroke="#c7c7cc" stroke-width="1"/>')
         for v in axis_ticks:  # the end ticks hug the panel, so the ticks of two panels never touch
             anchor = "start" if v == axis_ticks[0] else "end" if v == axis_ticks[-1] else "middle"
-            svg.append(f'<text x="{x0 + px(v):.1f}" y="{T + S + 20:.1f}" text-anchor="{anchor}" class="viz-tick">{v:g}</text>')
+            svg.append(f'<text x="{x0 + px(v):.1f}" y="{T + Sh + 20:.1f}" text-anchor="{anchor}" class="viz-tick">{v:g}</text>')
         if k == 0:
             for v in (y_axis_ticks or axis_ticks):
                 svg.append(f'<text x="{x0 - 6:.1f}" y="{T + py(v) + 4:.1f}" text-anchor="end" class="viz-tick">{v:g}</text>')
-    svg.append(f'<text x="{x0s[0] + S / 2:.1f}" y="{T + S + 44:.1f}" text-anchor="middle" class="viz-axis-title">{escape(x_title)}</text>')
-    svg.append(f'<text x="4" y="{T + S / 2 + 4:.1f}" class="viz-axis-title">{escape(y_title)}</text>')
+    svg.append(f'<text x="{x0s[0] + S / 2:.1f}" y="{T + Sh + 44:.1f}" text-anchor="middle" class="viz-axis-title">{escape(x_title)}</text>')
+    svg.append(f'<text x="4" y="{T + Sh / 2 + 4:.1f}" class="viz-axis-title">{escape(y_title)}</text>')
     # color bar
     bx0, bx1 = L, W - 10
     strip = [[colors[round(255 * k / 199)] for k in range(200)]]
@@ -149,7 +151,7 @@ def heatmap(panels, *, xs, ys, cmap, vrange, log=False, bar_ticks, bar_title, ar
         svg.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{bar_y + 10:.1f}" y2="{bar_y + 14:.1f}" stroke="#86868b"/>')
         svg.append(f'<text x="{x:.1f}" y="{bar_y + 32:.1f}" text-anchor="middle" class="viz-tick">{text}</text>')
     svg.append(f'<text x="{bx0}" y="{bar_y - 8:.1f}" class="viz-axis-title">{escape(bar_title)}</text>')
-    svg.append(f'<rect width="{S / (nx - 1) * hover_every:.1f}" height="{S / (ny - 1) * hover_every:.1f}" fill="none" '
+    svg.append(f'<rect width="{S / (nx - 1) * hover_every:.1f}" height="{Sh / (ny - 1) * hover_every:.1f}" fill="none" '
                'stroke="#1d1d1f" stroke-width="1.5" class="viz-cursor" visibility="hidden"/>')
     svg.append("</svg>")
 
@@ -173,13 +175,13 @@ def heatmap(panels, *, xs, ys, cmap, vrange, log=False, bar_ticks, bar_title, ar
         "const tip = fig.querySelector('.viz-tooltip');"
         f"const vals = {json.dumps(vals, separators=(',', ':'), ensure_ascii=False)}; const titles = {json.dumps(titles, ensure_ascii=False)};"
         f"const gx = {json.dumps([round(xs[i], 4) for i in hi_])}, gy = {json.dumps([round(ys[j], 4) for j in hj])};"
-        f"const x0s = {json.dumps([round(v, 1) for v in x0s])}, T = {T}, S = {S:.3f}, width = {W};"
-        "const cw = S / (gx.length - 1), ch = S / (gy.length - 1);"
+        f"const x0s = {json.dumps([round(v, 1) for v in x0s])}, T = {T}, S = {S:.3f}, Sh = {Sh:.3f}, width = {W};"
+        "const cw = S / (gx.length - 1), ch = Sh / (gy.length - 1);"
         "let p = -1, a = 0, b = 0;"
         "const show = () => {"
         " a = Math.max(0, Math.min(gx.length - 1, a)); b = Math.max(0, Math.min(gy.length - 1, b));"
         " if (vals[p][a][b] === null) { hide(); return; }"  # outside the domain
-        " const cx = x0s[p] + a * cw, cy = T + S - b * ch;"
+        " const cx = x0s[p] + a * cw, cy = T + Sh - b * ch;"
         " cur.setAttribute('x', cx - cw / 2); cur.setAttribute('y', cy - ch / 2); cur.setAttribute('visibility', 'visible');"
         " tip.replaceChildren();"
         " const head = document.createElement('div'); head.className = 'viz-tooltip-head';"
@@ -201,8 +203,8 @@ def heatmap(panels, *, xs, ys, cmap, vrange, log=False, bar_ticks, bar_title, ar
         " const box = svg.getBoundingClientRect(), sc = box.width / width;"
         " const x = (event.clientX - box.left) / sc, y = (event.clientY - box.top) / sc;"
         " const k = x0s.findIndex((v) => x >= v && x <= v + S);"
-        " if (k < 0 || y < T || y > T + S) { hide(); return; }"
-        " p = k; a = Math.round((x - x0s[k]) / cw); b = Math.round((T + S - y) / ch); show();"
+        " if (k < 0 || y < T || y > T + Sh) { hide(); return; }"
+        " p = k; a = Math.round((x - x0s[k]) / cw); b = Math.round((T + Sh - y) / ch); show();"
         "});"
         "svg.addEventListener('pointerleave', hide);"
         "svg.addEventListener('focus', () => { if (p < 0) { p = 0; a = Math.floor(gx.length / 2); b = Math.floor(gy.length / 2); } show(); });"

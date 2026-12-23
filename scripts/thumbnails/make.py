@@ -701,6 +701,22 @@ def pinn_beam():
     return svg(*parts)
 
 
+def pinn_poiseuille():
+    """PINN Problem 21: Stokes flow in a 2 x 1 channel. The two walls (black), the inlet and the outlet (gray
+    dashed); the parabolic velocity profile u = 4y(1 - y) (blue), with arrows from a gray base line, drawn twice
+    along the channel because the profile is the same at every x."""
+    P = mapper(0, 2, 0, 1, 180, 1020, 105, 525)
+    parts = [line(*P(0, 0), *P(2, 0), INK, 7), line(*P(0, 1), *P(2, 1), INK, 7),
+             line(*P(0, 0), *P(0, 1), GRAY, 4, dash="14 12"), line(*P(2, 0), *P(2, 1), GRAY, 4, dash="14 12")]
+    u = lambda y: 4 * y * (1 - y)
+    for x0 in (0.3, 1.2):
+        parts.append(line(*P(x0, 0), *P(x0, 1), GRAY, 4))
+        for y in (0.15, 0.32, 0.5, 0.68, 0.85):
+            parts.append(arrow(*P(x0, y), *P(x0 + 0.55 * u(y), y), BLUE, 5, 16))
+        parts.append(polyline([P(x0 + 0.55 * u(k / 100), k / 100) for k in range(101)], BLUE, 7))
+    return svg(*parts)
+
+
 def pinn_inverse_oscillator():
     """PINN Problem 20: find the damping and the stiffness of the oscillator from data. Black dots are the data;
     the curve with the true mu = 4, k = 400 goes through them (blue); the starting guess mu = 1, k = 100 swings
@@ -1215,6 +1231,7 @@ DRAWINGS = {
     "2026-12-16-pinn-18-beam": pinn_beam,
     "2026-12-18-pinn-19-inverse-heat": pinn_inverse_heat,
     "2026-12-21-pinn-20-inverse-oscillator": pinn_inverse_oscillator,
+    "2026-12-23-pinn-21-poiseuille": pinn_poiseuille,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
     "2026-12-12-numerical-analysis-week-11": householder_mirror,
 }
