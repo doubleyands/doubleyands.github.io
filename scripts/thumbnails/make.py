@@ -701,6 +701,38 @@ def pinn_beam():
     return svg(*parts)
 
 
+def pinn_kovasznay():
+    """PINN Problem 22: Kovasznay flow behind a grid at Re = 20. Level lines of the exact stream function
+    psi = y - exp(lam x) sin(2 pi y) / (2 pi) (blue): near the left edge the lines turn back
+    at y = 0 and y = 1 (behind the grid bars), and they straighten out to the right as the wake fades."""
+    lam = 10 - math.sqrt(100 + 4 * math.pi ** 2)
+    x0, x1, y0, y1 = -0.5, 1.0, -0.3, 1.3
+    P = mapper(x0, x1, y0, y1, 150, 1050, 75, 555)
+    psi = lambda x, y: y - math.exp(lam * x) * math.sin(2 * math.pi * y) / (2 * math.pi)
+    nx, ny = 240, 256
+    gx = [x0 + (x1 - x0) * i / nx for i in range(nx + 1)]
+    gy = [y0 + (y1 - y0) * j / ny for j in range(ny + 1)]
+    f = [[psi(x, y) for y in gy] for x in gx]
+    parts = []
+    for c in [k / 8 - 3 / 16 for k in range(12)] + [-0.03, 0.03, 0.97, 1.03]:  # off the lines y = 0, 1/2, 1
+        segs = []  # marching squares, one segment per cell crossing
+        for i in range(nx):
+            for j in range(ny):
+                corners = [(gx[i], gy[j], f[i][j]), (gx[i + 1], gy[j], f[i + 1][j]),
+                           (gx[i + 1], gy[j + 1], f[i + 1][j + 1]), (gx[i], gy[j + 1], f[i][j + 1])]
+                cut = []
+                for (xa, ya, fa), (xb, yb, fb) in zip(corners, corners[1:] + corners[:1]):
+                    if (fa - c) * (fb - c) < 0:
+                        t = (c - fa) / (fb - fa)
+                        cut.append((xa + t * (xb - xa), ya + t * (yb - ya)))
+                if len(cut) == 2:
+                    segs.append(cut)
+        if segs:
+            d = " ".join("M{:.1f},{:.1f}L{:.1f},{:.1f}".format(*P(*a), *P(*b)) for a, b in segs)
+            parts.append(f'<path d="{d}" fill="none" stroke="{BLUE}" stroke-width="6" stroke-linecap="round"/>')
+    return svg(*parts)
+
+
 def pinn_poiseuille():
     """PINN Problem 21: Stokes flow in a 2 x 1 channel. The two walls (black), the inlet and the outlet (gray
     dashed); the parabolic velocity profile u = 4y(1 - y) (blue), with arrows from a gray base line, drawn twice
@@ -1232,6 +1264,7 @@ DRAWINGS = {
     "2026-12-18-pinn-19-inverse-heat": pinn_inverse_heat,
     "2026-12-21-pinn-20-inverse-oscillator": pinn_inverse_oscillator,
     "2026-12-23-pinn-21-poiseuille": pinn_poiseuille,
+    "2026-12-25-pinn-22-kovasznay": pinn_kovasznay,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
     "2026-12-12-numerical-analysis-week-11": householder_mirror,
 }
