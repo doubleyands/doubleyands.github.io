@@ -701,6 +701,36 @@ def pinn_beam():
     return svg(*parts)
 
 
+def pinn_taylor_green():
+    """PINN Problem 23: the Taylor-Green vortex. Four vortex cells on the square (0, 2 pi)^2, split by gray
+    lines; the closed blue loops are level lines of the stream function sin x sin y. The pattern keeps its
+    shape in time and only shrinks."""
+    L = 2 * math.pi
+    P = mapper(0, L, 0, L, 360, 840, 75, 555)
+    n = 200
+    g = [L * i / n for i in range(n + 1)]
+    f = [[math.sin(x) * math.sin(y) for y in g] for x in g]
+    parts = [line(*P(0, 0), *P(L, 0), GRAY, 4), line(*P(0, L), *P(L, L), GRAY, 4),
+             line(*P(0, 0), *P(0, L), GRAY, 4), line(*P(L, 0), *P(L, L), GRAY, 4),
+             line(*P(math.pi, 0), *P(math.pi, L), GRAY, 4), line(*P(0, math.pi), *P(L, math.pi), GRAY, 4)]
+    for c in (0.2013, 0.5013, 0.8013, -0.2013, -0.5013, -0.8013):  # off the grid values, no gaps
+        segs = []  # marching squares, one segment per cell crossing
+        for i in range(n):
+            for j in range(n):
+                corners = [(g[i], g[j], f[i][j]), (g[i + 1], g[j], f[i + 1][j]),
+                           (g[i + 1], g[j + 1], f[i + 1][j + 1]), (g[i], g[j + 1], f[i][j + 1])]
+                cut = []
+                for (xa, ya, fa), (xb, yb, fb) in zip(corners, corners[1:] + corners[:1]):
+                    if (fa - c) * (fb - c) < 0:
+                        t = (c - fa) / (fb - fa)
+                        cut.append((xa + t * (xb - xa), ya + t * (yb - ya)))
+                if len(cut) == 2:
+                    segs.append(cut)
+        d = " ".join("M{:.1f},{:.1f}L{:.1f},{:.1f}".format(*P(*a), *P(*b)) for a, b in segs)
+        parts.append(f'<path d="{d}" fill="none" stroke="{BLUE}" stroke-width="6" stroke-linecap="round"/>')
+    return svg(*parts)
+
+
 def pinn_kovasznay():
     """PINN Problem 22: Kovasznay flow behind a grid at Re = 20. Level lines of the exact stream function
     psi = y - exp(lam x) sin(2 pi y) / (2 pi) (blue): near the left edge the lines turn back
@@ -1265,6 +1295,7 @@ DRAWINGS = {
     "2026-12-21-pinn-20-inverse-oscillator": pinn_inverse_oscillator,
     "2026-12-23-pinn-21-poiseuille": pinn_poiseuille,
     "2026-12-25-pinn-22-kovasznay": pinn_kovasznay,
+    "2026-12-28-pinn-23-taylor-green": pinn_taylor_green,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
     "2026-12-12-numerical-analysis-week-11": householder_mirror,
 }
