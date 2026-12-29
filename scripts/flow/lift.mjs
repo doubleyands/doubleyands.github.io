@@ -1,4 +1,4 @@
-// Samples the lift coefficient from simulate.mjs at the times of the home page
+// Samples the lift coefficient from simulate.mjs at the times of the research page
 // frames, and finds the two moments the page marks on its lift chart:
 // when vortex shedding starts, and when enough steady cycles have passed to
 // read off the Strouhal number.

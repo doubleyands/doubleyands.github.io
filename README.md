@@ -15,9 +15,9 @@ npm install
 npm run dev
 ```
 
-## Front page animation
+## Flow animation
 
-The front page shows flow past a cylinder (DFG 2D-2 benchmark, Re = 100). I computed it with a small lattice Boltzmann code in `scripts/flow/`.
+The research page shows flow past a cylinder (DFG 2D-2 benchmark, Re = 100). I computed it with a small lattice Boltzmann code in `scripts/flow/`.
 
 ```
 node scripts/flow/simulate.mjs --fps=60 --until=6

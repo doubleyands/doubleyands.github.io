@@ -211,7 +211,7 @@ export const cv = {
 			title: 'This website',
 			url: '/',
 			lines: [
-				'Built with Astro. The home page plays a flow simulation (lattice Boltzmann) as you scroll.',
+				'Built with Astro. The research page plays a flow simulation (lattice Boltzmann) as you scroll.',
 				'Weekly notes on numerical analysis and numerical PDEs.',
 			],
 		},

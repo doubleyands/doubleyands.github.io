@@ -1,5 +1,5 @@
 // Turns the velocity snapshots from simulate.mjs into the image sequence the
-// home page plays on scroll.
+// research page plays on scroll.
 //
 // Shown quantity: vorticity. Counter-clockwise rotation is blue, clockwise is
 // white, and fluid that does not rotate is black.
