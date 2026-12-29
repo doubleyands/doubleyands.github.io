@@ -1,9 +1,8 @@
 // Content of the home page (/), in the order the page shows it.
 // Write short, simple sentences. Unpublished work stays out until it is public.
 // The name and the short intro come from profile.ts.
-// The downloadable CV (/cv.pdf) is printed from this file at deploy time
-// (src/pages/cv-print.astro, scripts/cv/pdf.mjs). It shows everything here except
-// the News and the intro.
+// The downloadable CV (public/cv.pdf) is a separate file. Its source is scripts/cv/cv.tex.
+// When something here changes, check the CV too.
 
 export interface Entry {
 	period: string;
@@ -18,7 +17,6 @@ export interface Publication {
 	title: string;
 	venue: string;
 	url?: string;
-	// Home page only. The CV PDF does not use these.
 	image?: string;
 	// Where the picture comes from, shown under it
 	imageCredit?: string;

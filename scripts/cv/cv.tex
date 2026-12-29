@@ -1,0 +1,94 @@
+% The CV on the site. Build: pdflatex cv.tex, then copy cv.pdf to public/cv.pdf
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks,pdftitle={Youngsoo Yang},pdfauthor={Youngsoo Yang}]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% Section title: bold, with a thin line under it
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\vspace{3.4pt}\titlerule]
+\titlespacing*{\section}{0pt}{9pt}{7.6pt}
+
+\setlist[itemize]{leftmargin=1.2em, topsep=4pt, itemsep=1pt, parsep=0pt, partopsep=0pt}
+
+% Bold title on the left, date on the right.
+% The \strut keeps the same gap under a section line for every first line.
+\newcommand{\entry}[2]{\strut\textbf{#1}\hfill #2}
+\newcommand{\me}{\textbf{Y.~Yang}}
+
+\begin{document}
+
+{\LARGE\bfseries Youngsoo Yang}\\[2pt]
+M.S. student, Computational Science and Engineering, Yonsei University\\
+youngsooyang@yonsei.ac.kr\quad|\quad
+\href{https://github.com/doubleyands}{github.com/doubleyands}\quad|\quad
+\href{https://doubleyands.github.io}{doubleyands.github.io}
+
+\section{Summary}
+\strut I work on neural network methods for PDEs. My main topics are physics-informed neural networks (PINNs) and
+neural operators. I published a first-author paper on a Transformer-based PINN in the Journal of Computational
+Physics. I want to build fast and accurate physics models for real engineering problems.
+
+\section{Education}
+\entry{Yonsei University, M.S. in Computational Science and Engineering}{Sep 2026 -- present}\\
+Numerical analysis lab (Applied Mathematics and Computing Lab), advisor: Prof. Eunjung Lee.\\[3pt]
+\entry{The Catholic University of Korea, B.Eng. in Data Science, B.S. in Mathematics}{Mar 2022 -- Aug 2026}\\
+Primary major in Data Science, double major in Mathematics.
+
+\section{Skills}
+\strut\textbf{Methods:} PINNs, neural operators, Transformers and attention, finite element method, GPU parallel computing\\
+\textbf{Languages:} Python, CUDA C++ \quad\textbf{Tools:} PyTorch, NumPy/SciPy, ANSYS, Git, \LaTeX\\
+\textbf{Language:} Korean (native), English (OPIc IH)
+
+\section{Research}
+\entry{Graduate researcher, Yonsei University numerical analysis lab}{Sep 2026 -- present}
+\begin{itemize}
+\item Study PINNs and neural operators for PDEs.
+\end{itemize}
+\entry{Undergraduate intern, Yonsei University numerical analysis lab}{Jan 2025 -- Aug 2026}
+\begin{itemize}
+\item Proposed PIP-IO, a mesh-free PDE solver based on Perceiver IO. It needs no labeled data, and it lowers the
+attention cost of Transformer PINNs from $O(N^2)$ to $O(mN)$.
+\item Compared it fairly with other methods on six benchmarks, such as multiscale Poisson and Helmholtz.
+\item Worked on a physics-informed Transformer with slope limiter embedding for PDEs with sharp transitions.
+\end{itemize}
+
+\section{Publications}
+\begin{itemize}
+\item \strut\me, E.~Lee. Physics-Informed Perceiver IO: scalable mesh-free solving of partial differential equations
+without supervision. \textit{Journal of Computational Physics} 569 (2027) 115455. First author.
+\item D.~Shin, M.~Choi, \me, E.~Lee. Physics-Informed Transformer Networks with Slope Limiter Embedding for
+PDEs with Sharp Transitions. \textit{Engineering with Computers}, under revision.
+\item M.~Choi, D.~Shin, \me, E.~Lee. A new strategy for physics-informed neural networks based on hierarchical
+collocation point refinement. arXiv:2607.14665.
+\end{itemize}
+
+\section{Projects}
+\entry{PINN benchmark on 30 problems}{Nov 2026 -- present}
+\begin{itemize}
+\item Test one PINN setup on 30 problems, from simple ODEs to 2D PDEs, and write a blog post for each problem.
+\item Compare three ways to weight the loss (NTK, RBA, BRDR) with 5 seeds each.
+\end{itemize}
+\entry{Neural operator for 3D capacitance}{Nov 2026}
+\begin{itemize}
+\item Made 3D Laplace data with my own finite difference solver. Trained a Fourier neural operator that maps a
+conductor layout to the electric potential. The mean field error was 0.3\%.
+\end{itemize}
+\entry{PINN guided by FEM for electric field analysis (capstone design)}{Mar 2025 -- Dec 2025}
+\begin{itemize}
+\item Used coarse grid solutions of my CUDA C++ FEM solver to guide PINN training, and checked with ANSYS.
+\item Got a stable solution where plain PINNs did not converge, with lower error than SA-PINN and NTK weighting.
+\end{itemize}
+
+\section{Awards}
+\entry{Excellence Award, AI Math Competition, Catholic Univ. of Korea}{2025}\\
+\entry{Excellence Award, Math Dept. Festival (FEM-guided PINN for electric potential)}{2025}\\
+\entry{First Prize, Math Dept. Festival (adaptive sampling for PINNs)}{2024}
+
+\end{document}

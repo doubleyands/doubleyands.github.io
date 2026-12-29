@@ -28,3 +28,9 @@ __pycache__/
 scripts/posts/pinn/**/*.tmp
 # PINN checkpoints (about 0.7 MB per run): kept with the raw data, not in git
 scripts/posts/pinn/**/*.pt
+
+# LaTeX build files of the CV (the PDF goes to public/cv.pdf)
+scripts/cv/*.aux
+scripts/cv/*.log
+scripts/cv/*.out
+scripts/cv/cv.pdf

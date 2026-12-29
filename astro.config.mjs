@@ -9,8 +9,7 @@ import remarkMath from 'remark-math';
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://doubleyands.github.io',
-	// /cv-print/는 cv.pdf를 만드는 데만 쓰고 배포 전에 지운다 (scripts/cv/pdf.mjs)
-	integrations: [sitemap({ filter: (page) => !page.includes('/cv-print/') })],
+	integrations: [sitemap()],
 	// About(CV)이 첫 화면이 됐다 (2026-12-08). 예전 /about/, /cv/ 링크는 첫 화면으로 보낸다.
 	redirects: {
 		'/about': '/',

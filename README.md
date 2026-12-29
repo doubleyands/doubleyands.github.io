@@ -15,6 +15,16 @@ npm install
 npm run dev
 ```
 
+## CV
+
+The CV on the site is `public/cv.pdf`. Its source is `scripts/cv/cv.tex`.
+
+```
+cd scripts/cv
+pdflatex cv.tex
+cp cv.pdf ../../public/cv.pdf
+```
+
 ## Flow animation
 
 The research page shows flow past a cylinder (DFG 2D-2 benchmark, Re = 100). I computed it with a small lattice Boltzmann code in `scripts/flow/`.
