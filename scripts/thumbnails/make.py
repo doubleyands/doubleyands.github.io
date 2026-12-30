@@ -731,6 +731,24 @@ def pinn_taylor_green():
     return svg(*parts)
 
 
+def pinn_elasticity():
+    """PINN Problem 24: 2D linear elasticity. The gray square is the plate before it moves; its edges are
+    held fixed. The blue lines are a grid on the plate, moved by the exact displacement
+    u1 = sin(pi x) sin(pi y), u2 = 0.5 sin(2 pi x) sin(pi y) (scaled by 0.12 to see it)."""
+    P = mapper(0, 1, 0, 1, 360, 840, 75, 555)
+    a, n = 0.12, 120
+    move = lambda x, y: (x + a * math.sin(math.pi * x) * math.sin(math.pi * y),
+                         y + a * 0.5 * math.sin(2 * math.pi * x) * math.sin(math.pi * y))
+    parts = [line(*P(0, 0), *P(1, 0), GRAY, 4), line(*P(0, 1), *P(1, 1), GRAY, 4),
+             line(*P(0, 0), *P(0, 1), GRAY, 4), line(*P(1, 0), *P(1, 1), GRAY, 4)]
+    for k in range(1, 8):
+        c = k / 8
+        for curve in ([move(c, j / n) for j in range(n + 1)], [move(i / n, c) for i in range(n + 1)]):
+            d = " ".join(f"{'M' if i == 0 else 'L'}{P(*q)[0]:.1f},{P(*q)[1]:.1f}" for i, q in enumerate(curve))
+            parts.append(f'<path d="{d}" fill="none" stroke="{BLUE}" stroke-width="5" stroke-linecap="round"/>')
+    return svg(*parts)
+
+
 def pinn_kovasznay():
     """PINN Problem 22: Kovasznay flow behind a grid at Re = 20. Level lines of the exact stream function
     psi = y - exp(lam x) sin(2 pi y) / (2 pi) (blue): near the left edge the lines turn back
@@ -1296,6 +1314,7 @@ DRAWINGS = {
     "2026-12-23-pinn-21-poiseuille": pinn_poiseuille,
     "2026-12-25-pinn-22-kovasznay": pinn_kovasznay,
     "2026-12-28-pinn-23-taylor-green": pinn_taylor_green,
+    "2026-12-30-pinn-24-elasticity": pinn_elasticity,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
     "2026-12-12-numerical-analysis-week-11": householder_mirror,
 }
