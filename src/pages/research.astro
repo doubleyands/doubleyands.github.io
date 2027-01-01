@@ -2,10 +2,10 @@
 import FlowHero from '../components/FlowHero.astro';
 import PostCards from '../components/PostCards.astro';
 import Base from '../layouts/Base.astro';
-import { getPosts, getProjects, isCourseNote, postCount } from '../lib/posts';
+import { getPosts, getProjects, postCount, sectionOf } from '../lib/posts';
 import { transitionName } from '../lib/transitions';
 
-const research = (await getPosts()).filter((post) => !isCourseNote(post));
+const research = (await getPosts()).filter((post) => sectionOf(post).href === '/research/');
 const projects = getProjects(research);
 ---
 

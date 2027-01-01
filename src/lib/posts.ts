@@ -1,10 +1,13 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
-import { COURSE_PROJECTS } from '../consts';
+import { COURSE_PROJECTS, REVIEW_PROJECT } from '../consts';
 
 type Post = CollectionEntry<'blog'>;
 
-export function isCourseNote(post: Post) {
-	return COURSE_PROJECTS.includes(post.data.project);
+// 글이 속한 메뉴. 글 하나는 메뉴 하나에만 들어간다.
+export function sectionOf(post: Post) {
+	if (COURSE_PROJECTS.includes(post.data.project)) return { href: '/notes/', label: 'Course notes' };
+	if (post.data.project === REVIEW_PROJECT) return { href: '/reviews/', label: 'Reviews' };
+	return { href: '/research/', label: 'Research' };
 }
 
 export async function getPosts() {

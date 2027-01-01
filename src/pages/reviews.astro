@@ -1,0 +1,22 @@
+---
+import PostCards from '../components/PostCards.astro';
+import Base from '../layouts/Base.astro';
+import { getPosts, sectionOf } from '../lib/posts';
+
+const reviews = (await getPosts()).filter((post) => sectionOf(post).href === '/reviews/');
+---
+
+<Base title="Reviews" description="Reviews of papers I studied.">
+	<section class="tile tile--center">
+		<div class="container">
+			<h1 class="hero-display">Reviews</h1>
+			<p class="lead">Papers I studied, explained with small examples and my own figures.</p>
+		</div>
+	</section>
+
+	<section class="tile tile--parchment">
+		<div class="container">
+			<PostCards posts={reviews} showProject={false} />
+		</div>
+	</section>
+</Base>

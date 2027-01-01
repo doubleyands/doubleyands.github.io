@@ -2,9 +2,9 @@
 import PostCards from '../components/PostCards.astro';
 import { COURSE_TITLES } from '../consts';
 import Base from '../layouts/Base.astro';
-import { getPosts, getProjects, isCourseNote, postCount } from '../lib/posts';
+import { getPosts, getProjects, postCount, sectionOf } from '../lib/posts';
 
-const notes = (await getPosts()).filter(isCourseNote);
+const notes = (await getPosts()).filter((post) => sectionOf(post).href === '/notes/');
 const courses = getProjects(notes).map((course) => ({
 	...course,
 	title: COURSE_TITLES[course.name] ?? course.name,

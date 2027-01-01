@@ -1,18 +1,20 @@
 ---
-import { type CollectionEntry, render } from 'astro:content';
+import { type CollectionEntry, getCollection, render } from 'astro:content';
 import PostCards from '../../components/PostCards.astro';
 import SubNav from '../../components/SubNav.astro';
 import Base from '../../layouts/Base.astro';
-import { getPosts, isoDate } from '../../lib/posts';
+import { getPosts, isoDate, sectionOf } from '../../lib/posts';
 import { thumbnailPath } from '../../lib/thumbnail';
 import { transitionName } from '../../lib/transitions';
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
+	const korean = await getCollection('ko');
 	return posts.map((post) => ({
 		params: { slug: post.id },
 		props: {
 			post,
+			ko: korean.find((entry) => entry.id === post.id),
 			others: posts
 				.filter((other) => other.data.project === post.data.project && other.id !== post.id)
 				.slice(0, 3),
@@ -22,33 +24,45 @@ export async function getStaticPaths() {
 
 interface Props {
 	post: CollectionEntry<'blog'>;
+	ko?: CollectionEntry<'ko'>;
 	others: CollectionEntry<'blog'>[];
 }
 
-const { post, others } = Astro.props;
+const { post, ko, others } = Astro.props;
 const { title, description, pubDate, updatedDate, project, tags } = post.data;
-const projectHref = `/projects/${project}/`;
-const { Content } = await render(post);
+const versions = [{ lang: 'en', entry: post }, ...(ko ? [{ lang: 'ko', entry: ko }] : [])];
+const section = sectionOf(post);
+const contents = await Promise.all(versions.map(({ entry }) => render(entry)));
 ---
 
 <Base title={title} description={description} image={thumbnailPath(post)}>
-	<SubNav name={project} href={projectHref}>
-		<a href="/">All posts</a>
-		<a class="pill pill--sm" href={projectHref}>View project</a>
+	<SubNav name={`‹ ${section.label}`} href={section.href}>
+		{ko && <button class="pill pill--sm pill--ghost lang-toggle" type="button" lang="ko">한국어</button>}
 	</SubNav>
 
 	<article>
-		<header class="post-header">
-			<p class="meta caption">
-				<time datetime={isoDate(pubDate)}>{isoDate(pubDate)}</time>
-			</p>
-			<h1 class="display-lg" style={transitionName('post', post.id)}>{title}</h1>
-			<p class="description">{description}</p>
-			{updatedDate && <p class="updated caption">Updated {isoDate(updatedDate)}</p>}
-		</header>
-		<div class="prose">
-			<Content />
-		</div>
+		{
+			versions.map(({ lang, entry }, index) => {
+				const { Content } = contents[index];
+				return (
+					<div class="version" lang={lang} hidden={index > 0}>
+						<header class="post-header">
+							<p class="meta caption">
+								<time datetime={isoDate(pubDate)}>{isoDate(pubDate)}</time>
+							</p>
+							<h1 class="display-lg" style={transitionName('post', post.id)}>
+								{entry.data.title}
+							</h1>
+							<p class="description">{entry.data.description}</p>
+							{updatedDate && <p class="updated caption">Updated {isoDate(updatedDate)}</p>}
+						</header>
+						<div class="prose">
+							<Content />
+						</div>
+					</div>
+				);
+			})
+		}
 		{
 			tags.length > 0 && (
 				<p class="tags caption">
@@ -74,3 +88,26 @@ const { Content } = await render(post);
 		)
 	}
 </Base>
+
+<script>
+	// Swap the English and Korean versions in place. Both have the same blocks in the same
+	// order, so the block at the top of the screen stays where the reader left it.
+	const button = document.querySelector<HTMLButtonElement>('.lang-toggle');
+	button?.addEventListener('click', () => {
+		const versions = [...document.querySelectorAll<HTMLElement>('.version')];
+		const from = versions.find((version) => !version.hidden)!;
+		const to = versions.find((version) => version.hidden)!;
+		const blocks = (version: HTMLElement) => [...version.querySelectorAll('.prose > *')];
+		const navBottom = button.closest('.sub-nav')!.getBoundingClientRect().bottom;
+		const reading = from.querySelector('.prose')!.getBoundingClientRect().top < navBottom;
+		const at = blocks(from).findIndex((b) => b.getBoundingClientRect().bottom > navBottom);
+		const before = blocks(from)[at]?.getBoundingClientRect().top;
+		from.hidden = true;
+		to.hidden = false;
+		const after = blocks(to)[at]?.getBoundingClientRect().top;
+		if (reading && before !== undefined && after !== undefined) scrollBy(0, after - before);
+		document.documentElement.lang = to.lang;
+		button.lang = from.lang;
+		button.textContent = from.lang === 'ko' ? '한국어' : 'English';
+	});
+</script>

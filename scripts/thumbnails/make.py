@@ -433,6 +433,18 @@ def conductors_in_box():
     return svg(*parts)
 
 
+def deeponet_tiles():
+    """DeepONet review: a row of branch outputs times a column of trunk outputs (blue) gives one value."""
+    def tile(x, y, fill, stroke=INK):
+        return f'<rect x="{x}" y="{y}" width="84" height="84" rx="12" fill="{fill}" stroke="{stroke}" stroke-width="6"/>'
+    parts = [tile(190 + 100 * k, 273, WHITE) for k in range(3)]
+    parts += [line(543, 290, 593, 340, GRAY, 7), line(593, 290, 543, 340, GRAY, 7)]
+    parts += [tile(650, 173 + 100 * k, BLUE, BLUE) for k in range(3)]
+    parts += [line(794, 302, 854, 302, GRAY, 7), line(794, 328, 854, 328, GRAY, 7)]
+    parts.append(tile(914, 273, INK))
+    return svg(*parts)
+
+
 def pinn_decay():
     """PINN Problem 1: the decay curve exp(-2t), the residual points on the t axis (blue), the start value u(0) = 1."""
     P = mapper(0, 3, -0.12, 1.08, 150, 1050, 80, 540)
@@ -1334,6 +1346,7 @@ DRAWINGS = {
     "2027-01-01-pinn-25-lotka-volterra": pinn_lotka_volterra,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
     "2026-12-12-numerical-analysis-week-11": householder_mirror,
+    "2027-01-02-deeponet-review": deeponet_tiles,
 }
 
 

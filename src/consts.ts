@@ -4,8 +4,11 @@ export const SITE_DESCRIPTION =
 export const GITHUB_URL = 'https://github.com/doubleyands';
 
 // Projects that hold course notes. They are listed on /notes/, apart from the research.
-// Every other project counts as research and is listed on /research/.
 export const COURSE_PROJECTS = ['numerical-analysis', 'numerical-pde'];
+
+// Reviews of papers I studied. They are listed on /reviews/.
+// Every other project counts as research and is listed on /research/.
+export const REVIEW_PROJECT = 'paper-reviews';
 
 // Course names as the post titles write them
 export const COURSE_TITLES: Record<string, string> = {
