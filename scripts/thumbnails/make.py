@@ -731,6 +731,22 @@ def pinn_taylor_green():
     return svg(*parts)
 
 
+def pinn_lotka_volterra():
+    """PINN Problem 25: Lotka-Volterra. The closed orbit of x' = 2/3 x - 4/3 x y, y' = x y - y from
+    x = y = 1 in the (prey, predator) plane (blue), traced with RK4, and the start point (black).
+    The gray lines are the axes; the line y = 0 is the wrong solution some runs fall onto."""
+    P = mapper(0, 2.0, 0, 1.12, 250, 950, 75, 555)
+    f = lambda x, y: (2 / 3 * x - 4 / 3 * x * y, x * y - y)
+    x, y, h, pts = 1.0, 1.0, 0.005, []
+    for _ in range(1700):  # a bit more than one period (about 8.0)
+        pts.append(P(x, y))
+        k1 = f(x, y); k2 = f(x + h / 2 * k1[0], y + h / 2 * k1[1])
+        k3 = f(x + h / 2 * k2[0], y + h / 2 * k2[1]); k4 = f(x + h * k3[0], y + h * k3[1])
+        x += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); y += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
+    return svg(line(*P(0, 0), *P(2.0, 0), GRAY, 5), line(*P(0, 0), *P(0, 1.12), GRAY, 5),
+               polyline(pts, BLUE, 7), dot(*P(1, 1), 12))
+
+
 def pinn_elasticity():
     """PINN Problem 24: 2D linear elasticity. The gray square is the plate before it moves; its edges are
     held fixed. The blue lines are a grid on the plate, moved by the exact displacement
@@ -1315,6 +1331,7 @@ DRAWINGS = {
     "2026-12-25-pinn-22-kovasznay": pinn_kovasznay,
     "2026-12-28-pinn-23-taylor-green": pinn_taylor_green,
     "2026-12-30-pinn-24-elasticity": pinn_elasticity,
+    "2027-01-01-pinn-25-lotka-volterra": pinn_lotka_volterra,
     "2026-12-08-numerical-pde-lecture-19": hat_functions,
     "2026-12-12-numerical-analysis-week-11": householder_mirror,
 }
